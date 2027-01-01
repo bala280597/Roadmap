@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>32-week roadmap tracker</title>
+<meta name="theme-color" content="#d4110a"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--dim:light-dark(#50595e,#a5b4bb);--pale:light-dark(#e3ecf0,#1c2a31);--line:light-dark(#c3d0d6,#34454e);--a:light-dark(#2e6f8e,#6bb3d6);--b:light-dark(#a86400,#e9a63a);--c:light-dark(#d4110a,#ff6a60);--on:light-dark(#fff,#10191e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0}h2{font-size:32px}h3{font-size:22px}p{margin:0 0 10px;max-width:68ch}
+.band{padding:24px max(4vw,16px)}.in{max-width:1240px;margin:auto}
+a{color:inherit;text-underline-offset:3px}.dim{color:var(--dim)}small,.s{font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.btn,input:not([type=checkbox]),select,textarea{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:8px 14px}
+.btn:hover{background:var(--pale)}.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}.go:hover{background:var(--a);color:var(--on)}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}button:disabled,input:disabled{opacity:.55;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+.A{--t:var(--a)}.B{--t:var(--b)}.C{--t:var(--c)}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{border-top:6px solid var(--c)}header .band{padding-block:18px 0}
+h1{font-size:clamp(28px,4vw,38px)}nav{display:flex;gap:22px;overflow-x:auto;margin-top:10px;border-bottom:1px solid var(--line)}
+nav a{flex:none;padding:11px 0;text-decoration:none;font-weight:500;color:var(--dim);border-bottom:3px solid transparent}nav a[aria-current]{color:var(--ink);border-color:var(--c)}
+</style>
+<header><div class="band"><div class="in">
+<div class="row sp"><h1>32-week roadmap</h1><span id="status" class="s dim" role="status">Saved in this browser</span></div>
+<nav aria-label="Views"><a href="#week" data-v="week">Week</a><a href="#roadmap" data-v="roadmap">Roadmap</a><a href="#review" data-v="review">Review <span id="nDue"></span></a><a href="#log" data-v="log">Log</a><a href="#strategy" data-v="strategy">Strategy</a><a href="#sync" data-v="sync">Backup and sync</a></nav>
+</div></div></header>
+
+<style>
+#map{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px}
+#map button{border:2px solid transparent;border-radius:4px;background:var(--bg);padding:5px 5px 7px;min-height:62px;text-align:left;font-weight:600;font-size:15px}
+#map button:hover{border-color:var(--a)}#map [aria-pressed=true]{border-color:var(--ink)}#map .now{background:var(--ink);color:var(--bg)}
+#map i{display:block;height:5px;margin-top:3px;background:color-mix(in srgb,var(--t) 22%,transparent)}#map u{display:block;height:100%;background:var(--t)}
+.pale{background:var(--pale)}.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:14px}.key b{font-weight:600}.key span::before{content:"";display:inline-block;width:18px;height:6px;margin-right:6px;vertical-align:middle;background:var(--t)}
+#figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:18px}#figs b{display:block;font:600 30px/1.1 "Source Serif 4",Georgia,serif}
+@media(max-width:420px){nav{gap:15px}}@media(max-width:700px){#map{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}#map button{min-height:56px;padding:3px 3px 5px;font-size:14px}#figs{grid-template-columns:1fr 1fr;gap:10px}}
+</style>
+<main>
+<section data-view="week">
+<div class="band pale"><div class="in"><div id="map" aria-label="All 32 weeks"></div>
+<div class="key"><span class="A">A: own LLM</span><span class="B">B: agentic AI</span><span class="C">C: SDE interview</span><b id="nowTxt"></b></div>
+<div id="figs"></div></div></div>
+<style>
+#board{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:32px;margin-top:20px}@media(max-width:980px){#board{grid-template-columns:1fr 1fr}#board .C{grid-column:1/-1}}@media(max-width:600px){#board{grid-template-columns:1fr}}
+.th{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--t);padding-bottom:6px;margin-bottom:4px}
+.tk{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.tk input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--t)}
+.tk b{font-weight:600}.tk .dim{white-space:pre-line}.fo{margin:10px 0 2px}.fo b{font-weight:600}.more{margin-top:12px;border-top:1px solid var(--line)}.more summary{cursor:pointer;padding:10px 0;font-weight:600;min-height:44px}.more ul{margin:0 0 10px;padding-left:20px}.more li{margin:4px 0}.tk .dim{display:block;font-size:14px}.tk.on b{text-decoration:line-through;text-decoration-thickness:1px;color:var(--dim)}
+.day{margin:16px 0 0;font-weight:600}.day span{font-weight:400;color:var(--dim)}
+.hrs{display:grid;grid-template-columns:130px 1fr 92px;gap:10px;align-items:center;margin:6px 0}.hrs i{height:14px;background:var(--pale);display:flex}.hrs u{background:var(--t);height:100%}.hrs span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.hrs{grid-template-columns:86px 1fr 84px;font-size:14px}}
+</style>
+<div class="band"><div class="in" id="wk"></div></div>
+</section>
+
+<section data-view="roadmap" hidden><div class="band"><div class="in">
+<div class="row sp"><h2>Full syllabus</h2><input id="q" type="search" placeholder="Search topic, problem or number" aria-label="Search the syllabus" style="width:min(100%,340px)"></div>
+<style>#all details{border-bottom:1px solid var(--line)}#all summary{display:grid;grid-template-columns:84px 1fr 52px;gap:10px;padding:13px 0;cursor:pointer;list-style:none}#all summary::-webkit-details-marker{display:none}#all summary b{font-weight:600}#all .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;padding:0 0 22px}#all ul{padding-left:18px;margin:6px 0}#all li{margin:4px 0}#all h4{margin:0;border-bottom:3px solid var(--t);padding-bottom:4px}</style>
+<div id="all" style="margin-top:14px"></div>
+</div></div></section>
+
+<section data-view="review" hidden><div class="band"><div class="in" id="rev"></div></div>
+<style>.rv{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}@media(max-width:600px){.rv{grid-template-columns:1fr}}.warn{background:var(--c);color:var(--on);padding:12px 16px;margin:14px 0}</style></section>
+
+<section data-view="log" hidden>
+<div class="band pale"><div class="in">
+<h2 id="fh">Log a session</h2>
+<style>#f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}#f label{display:block;font-size:14px;font-weight:500}#f input,#f select,#f textarea{width:100%;margin-top:4px}#f .w{grid-column:1/-1}@media(max-width:700px){#f{grid-template-columns:1fr 1fr}}
+.lg{display:grid;grid-template-columns:84px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}.lg .tg{font-weight:600;color:var(--t)}@media(max-width:600px){.lg{grid-template-columns:1fr}}.dy{margin:22px 0 0;font-weight:600;border-bottom:3px solid var(--ink);padding-bottom:5px;display:flex;justify-content:space-between}.lg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<form id="f">
+<label>Track<select id="f-t"><option value="C">C: SDE interview</option><option value="A">A: own LLM</option><option value="B">B: agentic AI</option></select></label>
+<label>Type<select id="f-k"><option>Study</option><option>Build</option><option>Problems</option><option>System design</option><option>Mock</option><option>Mistake</option><option>Note</option></select></label>
+<label>Roadmap week<select id="f-w"></select></label>
+<label>Date (blank = today)<input id="f-d" type="date"></label>
+<div class="w row"><label style="width:130px">Minutes<input id="f-m" type="number" min="0" max="1440" inputmode="numeric"></label><span class="row" style="align-self:end"><button type="button" class="btn" data-m="30">30</button><button type="button" class="btn" data-m="60">60</button><button type="button" class="btn" data-m="120">120</button><button type="button" class="btn" data-m="180">180</button></span></div>
+<label class="w">What you did, learned or got wrong<textarea id="f-n" rows="3" maxlength="4000"></textarea></label>
+<div class="w row"><button class="btn go" id="f-go">Save entry</button><button type="button" class="btn" id="f-x" hidden>Cancel edit</button><span id="f-e" class="s" role="alert"></span></div>
+</form></div></div>
+<div class="band"><div class="in"><div id="hours"></div>
+<div class="row sp" style="margin-top:26px"><h2>Entries</h2><div class="row"><select id="l-t" aria-label="Filter by track"><option value="">All tracks</option><option value="A">Track A</option><option value="B">Track B</option><option value="C">Track C</option><option value="Mock">Mocks</option><option value="Mistake">Mistakes</option></select><input id="l-q" type="search" placeholder="Search notes" aria-label="Search notes" style="width:170px"><button class="btn" id="csv">Copy as CSV</button></div></div>
+<div id="logs"></div></div></div>
+</section>
+
+<section data-view="strategy" hidden><div class="band"><div class="in" id="strat">
+<style>#strat h3{margin:34px 0 10px}#strat table{border-collapse:collapse;width:100%;margin:12px 0 20px}#strat th{text-align:left;border-bottom:3px solid var(--ink);padding:8px 12px 8px 0}#strat td{border-bottom:1px solid var(--line);padding:9px 12px 9px 0;vertical-align:top}#strat td p,#strat th p{margin:0}#strat li{margin:6px 0;max-width:72ch}#strat ul{padding-left:20px}
+@media(max-width:600px){#strat thead{display:none}#strat tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}#strat td{display:block;border:0;padding:2px 0}#strat td::before{content:attr(data-l)": ";font-weight:600}}</style>
+<h2>Preparation strategy</h2>
+<p>Protect Track C’s daily slot first, because skipped review compounds. Use Tracks A and B for depth and portfolio evidence.</p>
+<h3>Weekly schedule for all three tracks</h3>
+<table>
+
+<thead>
+<tr>
+<th><strong>Day</strong></th>
+<th><strong>Track C</strong></th>
+<th><strong>Tracks A and B</strong></th>
+<th><strong>Total</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Days 1 and 3</td>
+<td>3 h: review, topic, two problems, design</td>
+<td>A: 2 h study</td>
+<td>5 h each</td>
+</tr>
+<tr>
+<td>Days 2 and 4</td>
+<td>3 h: same routine</td>
+<td>B: 2 h study</td>
+<td>5 h each</td>
+</tr>
+<tr>
+<td>Day 5</td>
+<td>3 h: same routine</td>
+<td>None</td>
+<td>3 h</td>
+</tr>
+<tr>
+<td>Day 6</td>
+<td>3 h: weekly build, then a 30-min design write-up from memory</td>
+<td>A: 2 h build, B: 2 h build</td>
+<td>7 h</td>
+</tr>
+<tr>
+<td>Day 7</td>
+<td>Off, or overflow for one missed weekday</td>
+<td>Off</td>
+<td>0 h</td>
+</tr>
+</tbody>
+</table>
+<p><strong>When time runs short,</strong> cut in this order: new LeetCode problems beyond one a day, then the A or B weekly build. Never cut the review queue or a monthly capstone.</p>
+<p><strong>Connect the tracks.</strong> Reuse work instead of starting over:</p>
+<ul>
+<li><p>Week 23 inference API design and capstone B (C) draw on vLLM serving (A, week 21) and the Go gateway (B, week 21).</p></li>
+<li><p>Week 20 metrics store (C) pairs with OpenTelemetry tracing (B, week 20).</p></li>
+<li><p>Week 24 chat-service design (C) is the whiteboard version of FleetOps Copilot (B).</p></li>
+</ul>
+<h3>Track A: transformers and your own LLM</h3>
+<p>Goal: explain and defend every layer of a model you built, trained, tuned and served.</p>
+<table>
+
+<thead>
+<tr>
+<th><strong>Weeks</strong></th>
+<th><strong>Focus</strong></th>
+<th><strong>Be able to do this unaided</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–8</td>
+<td>Build and pretrain</td>
+<td>Write backprop, multi-head attention and BPE from a blank file; estimate parameters and training compute</td>
+</tr>
+<tr>
+<td>9–16</td>
+<td>Modernise and tune</td>
+<td>Explain RoPE, GQA, KV cache, FSDP and LoRA, each with a number you measured</td>
+</tr>
+<tr>
+<td>17–24</td>
+<td>Align, compress, serve</td>
+<td>Compare DPO, distillation, AWQ and speculative decoding on quality, latency and cost</td>
+</tr>
+<tr>
+<td>25–32</td>
+<td>Research depth</td>
+<td>Present FaultReasoner: reward design, ablations, confidence intervals and what failed</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p><strong>Study loop:</strong> derive the idea on paper, code it, test it against a reference such as PyTorch SDPA, then write half a page on what you measured.</p></li>
+<li><p><strong>From-memory drill, every two weeks:</strong> rewrite one core piece: attention, a transformer block, BPE, a training loop, a sampler or LoRA.</p></li>
+<li><p><strong>Experiment habit:</strong> change one variable, keep the compute equal and log every run in MLflow. Interviewers ask why, not only what.</p></li>
+<li><p><strong>Compute control:</strong> debug on a tiny model first. Rent a GPU only when the run resumes cleanly from a checkpoint.</p></li>
+<li><p><strong>Evidence to show:</strong> the eval report against GPT-2 124M, the quality vs cost table, the Hugging Face model card and the technical report.</p></li>
+<li><p><strong>If you fall behind:</strong> keep weeks 1–8, 13–16 and 21–22. Trim week 23 (VLM), week 27 (MoE) and week 31 (Triton) first.</p></li>
+</ul>
+<h3>Track B: agentic AI</h3>
+<p>Goal: show a production agent with evals, security and a business case, not a demo.</p>
+<table>
+
+<thead>
+<tr>
+<th><strong>Weeks</strong></th>
+<th><strong>Focus</strong></th>
+<th><strong>Be able to do this unaided</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–8</td>
+<td>RAG with evals</td>
+<td>Design a RAG system on a whiteboard, and say which metric each component moved</td>
+</tr>
+<tr>
+<td>9–16</td>
+<td>Agents, MCP, GraphRAG</td>
+<td>Write an agent loop without a framework; justify LangGraph, MCP and graph retrieval</td>
+</tr>
+<tr>
+<td>17–24</td>
+<td>Secure and ship</td>
+<td>Walk through injection defence, tracing, cost, rollback and the ROI case</td>
+</tr>
+<tr>
+<td>25–32</td>
+<td>Planning and RL</td>
+<td>Present MaintPlanner: simulator, pass^k, ontology checks and red-team findings</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p><strong>Study loop:</strong> set the eval first, record a baseline, add one component, and keep it only if the number improves.</p></li>
+<li><p><strong>Failure log:</strong> each week, record three wrong outputs with the cause: retrieval, reasoning, tool call or data. These become interview stories.</p></li>
+<li><p><strong>Design drill, every two weeks:</strong> 45 min on one AI system prompt, such as enterprise search, a support agent or an LLM gateway. Cover evals, latency, cost and security.</p></li>
+<li><p><strong>Customer practice:</strong> after each monthly capstone, give a 10-min demo to a non-expert, then a 5-min technical deep dive.</p></li>
+<li><p><strong>Evidence to show:</strong> a CI eval gate, the MCP servers, the GraphRAG vs vector comparison, a one-command deploy, the red-team report and demo videos.</p></li>
+<li><p><strong>If you fall behind:</strong> keep weeks 1–12 and 19–22. Trim week 26 (DSPy), week 29 (RL on tool use) and week 30 (knowledge-graph embeddings) first.</p></li>
+</ul>
+<h3>Track C: SDE interviews</h3>
+<p>Goal: solve unseen mediums in 20 min and lead a 45-min design by week 24, then hold that under interview pressure.</p>
+<table>
+
+<thead>
+<tr>
+<th><strong>Weeks</strong></th>
+<th><strong>Focus</strong></th>
+<th><strong>Mocks</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–8</td>
+<td>Arrays to linked lists, class design</td>
+<td>1 every 2 weeks</td>
+</tr>
+<tr>
+<td>9–16</td>
+<td>Trees, heaps, graphs, concurrency</td>
+<td>1 a week</td>
+</tr>
+<tr>
+<td>17–24</td>
+<td>DP, segment trees, parsing</td>
+<td>1 a week</td>
+</tr>
+<tr>
+<td>25–32</td>
+<td>Timed mixed sets, staged specs, full loops</td>
+<td>2–3 a week</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Daily routine, Days 1 to 5</strong></p>
+<table>
+
+<thead>
+<tr>
+<th><strong>Time</strong></th>
+<th><strong>Do</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30 min</td>
+<td>Re-solve problems due from the review queue, from a blank file</td>
+</tr>
+<tr>
+<td>20 min</td>
+<td>Study the day’s topic and write its template from memory</td>
+</tr>
+<tr>
+<td>70 min</td>
+<td>The day’s two new problems, 35 min cap each, spoken aloud</td>
+</tr>
+<tr>
+<td>30 min</td>
+<td>Read the best solution, rewrite yours, log the mistake</td>
+</tr>
+<tr>
+<td>30 min</td>
+<td>One of the week’s design topics</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Review queue.</strong> Re-solve each problem after 2, 7, 21 and 60 days. A failed re-solve restarts at day 2. If the queue passes 15 problems, stop new ones until it clears.</p>
+<p><strong>The loop for every problem</strong></p>
+<table>
+
+<thead>
+<tr>
+<th><strong>Step</strong></th>
+<th><strong>Time</strong></th>
+<th><strong>Do</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Restate</td>
+<td>2 min</td>
+<td>Inputs, outputs, limits, two examples</td>
+</tr>
+<tr>
+<td>Name the pattern</td>
+<td>3 min</td>
+<td>Say the brute force, its cost, then the better idea</td>
+</tr>
+<tr>
+<td>Plan</td>
+<td>3 min</td>
+<td>Write function names and the invariant as comments</td>
+</tr>
+<tr>
+<td>Code</td>
+<td>15 min</td>
+<td>Small functions, clear names, no backtracking</td>
+</tr>
+<tr>
+<td>Test</td>
+<td>5 min</td>
+<td>Trace one example, then empty, single, duplicate, maximum</td>
+</tr>
+<tr>
+<td>Close</td>
+<td>2 min</td>
+<td>State time, space and one trade-off</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Weekly drills</strong></p>
+<ul>
+<li><p><strong>Templates from memory:</strong> binary search, BFS, DFS, topological sort, Dijkstra, union-find, trie, heap, sliding window. Target under 4 min each by week 16.</p></li>
+<li><p><strong>Pattern flash:</strong> read 10 unseen problem statements and name the approach in 60 seconds each. No coding.</p></li>
+<li><p><strong>Beat the model:</strong> solve first, then ask an AI to critique correctness, naming and edge cases. Rewrite from a blank file.</p></li>
+<li><p><strong>Bug hunt, from week 9:</strong> ask an AI for a solution with two hidden bugs. Find both by reading.</p></li>
+</ul>
+<p><strong>When AI is allowed</strong></p>
+<ul>
+<li><p><strong>Weeks 1–24:</strong> no AI until your own attempt is finished.</p></li>
+<li><p><strong>From week 25:</strong> two AI-assisted sessions a week in a multi-file repo. Read first, prompt in small steps, run tests after each change, and say why you reject a suggestion.</p></li>
+</ul>
+<p><strong>Capstone pacing.</strong> Every fourth week drops to 6 new problems, which frees about 5 h. Monthly capstones take about 5 h. Quarterly ones take about 11 h: start two weeks early and use the Day 6 builds. Capstone B is the strongest interview story, because it joins platform engineering with AI infrastructure.</p>
+<p><strong>Gates.</strong> Test with unseen problems. Miss one, and repeat the weakest two topics for a week before moving on. The thresholds are working targets.</p>
+<table>
+
+<thead>
+<tr>
+<th><strong>Gate</strong></th>
+<th><strong>Coding</strong></th>
+<th><strong>System design</strong></th>
+<th><strong>Next move</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong> · end of week 8</td>
+<td>7 of 10 mediums within 30 min</td>
+<td>Clear estimates and API in 15 min</td>
+<td>Start weekly mocks</td>
+</tr>
+<tr>
+<td><strong>2</strong> · end of week 16</td>
+<td>8 of 10 mediums within 25 min</td>
+<td>Full design in 45 min with one deep dive</td>
+<td>Rewrite CV, line up referrals</td>
+</tr>
+<tr>
+<td><strong>3</strong> · end of week 24</td>
+<td>8 of 10 mediums within 20 min; 4 of 10 hards within 40 min</td>
+<td>Handles failure, scale and cost follow-ups</td>
+<td>Start applying</td>
+</tr>
+<tr>
+<td><strong>4</strong> · end of week 32</td>
+<td>Passes 3 of 4 mock coding rounds</td>
+<td>Passes 3 of 4 mock design rounds</td>
+<td>Interview at top targets</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Behavioural prep.</strong> Write one real work story in STAR form every two weeks, giving 12 by week 24. Cover conflict, failure, ownership, ambiguity and impact, with numbers.</p>
+<h3>When to apply</h3>
+<table>
+
+<thead>
+<tr>
+<th><strong>From</strong></th>
+<th><strong>Apply for</strong></th>
+<th><strong>Lead with</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>After week 12</td>
+<td>Agentic AI, LLM application and forward-deployed roles</td>
+<td>Track B agent and MCP demo; Track A Llama-style model</td>
+</tr>
+<tr>
+<td>After week 24</td>
+<td>SDE, AI platform and ML infrastructure roles</td>
+<td>Track C gate 3, LLM serving gateway, FleetOps Copilot</td>
+</tr>
+<tr>
+<td>After week 32</td>
+<td>Top targets in every track</td>
+<td>FaultReasoner and MaintPlanner, public capstone C, gate 4</td>
+</tr>
+</tbody>
+</table>
+<h3>Joint capstone brief</h3><p><strong>Joint capstone for Tracks A and B, weeks 25–32: predictive maintenance.</strong> MaintPlanner calls FaultReasoner, so one system covers the model level and the agent level.</p>
+<table>
+
+<thead>
+<tr>
+<th></th>
+<th><strong>A: FaultReasoner</strong></th>
+<th><strong>B: MaintPlanner</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Use case</strong></td>
+<td>An engineer pastes a sensor window and an alarm log. A small on-premise model returns the fault class, remaining useful life (RUL) and an explanation as JSON.</td>
+<td>A maintenance lead needs a 2-week fleet plan. The agent reads fleet health, spare parts and technician shifts, then proposes a schedule that cuts unplanned downtime.</td>
+</tr>
+<tr>
+<td><strong>Build</strong></td>
+<td>SFT warm start, then GRPO rewarding correct fault class, RUL within a set tolerance and valid JSON. Add best-of-N with a verifier, MoE vs dense, a long-context variant, SAE features and Triton kernels.</td>
+<td>Tree-search planner, DSPy-optimised retrieval, a tool-use policy tuned with RL in the simulator, and FaultReasoner as an MCP tool.</td>
+</tr>
+<tr>
+<td><strong>Data and guarantees</strong></td>
+<td>NASA C-MAPSS (RUL labels), UCI SECOM (pass / fail), synthetic alarm logs.</td>
+<td>SHACL validation on every plan, sandboxed code, OAuth on tools, human approval before any work order is written.</td>
+</tr>
+<tr>
+<td><strong>Done when</strong></td>
+<td>It beats its SFT baseline and a prompted API model on held-out engines, with 95% bootstrap confidence intervals, and is served through vLLM as an MCP tool.</td>
+<td>It beats a fixed-interval baseline on downtime and cost in the simulator, reaches your pass^k target and has no open critical red-team findings.</td>
+</tr>
+<tr>
+<td><strong>Deliver</strong></td>
+<td>Repo, model card, arXiv-style technical report.</td>
+<td>Repo, simulator and benchmark results, red-team report, 10-minute demo, customer case study.</td>
+</tr>
+</tbody>
+</table>
+</div></div></section>
+<section data-view="sync" hidden><div class="band"><div class="in" id="syncv">
+<style>#syncv h3{margin:30px 0 8px}#syncv label{display:block;font-size:14px;font-weight:500;margin:10px 0}#syncv input{width:100%;margin-top:4px}#syncv ol li{margin:6px 0;max-width:72ch}#syncv pre{background:var(--pale);padding:14px;font-size:13px;white-space:pre-wrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:32px}@media(max-width:800px){.two{grid-template-columns:1fr}}</style>
+<h2>Backup and sync</h2>
+<p class="dim" style="margin-top:8px">Progress saves in this browser automatically. Back it up, or connect a free Supabase project to sync between phone and laptop.</p>
+<div class="two"><div>
+<h3>Backup</h3>
+<p id="bk-info" class="dim"></p>
+<div class="row"><button class="btn go" id="bk-out">Download backup</button><label class="btn" for="bk-in" style="margin:0;display:inline-flex;align-items:center">Restore from backup</label><input type="file" id="bk-in" accept=".json,application/json" hidden></div>
+<p class="s dim" style="margin-top:10px">Restoring merges: for each item, the newer change wins.</p>
+<h3>Sync status</h3>
+<p id="sy-state">Not connected.</p>
+<div class="row"><button class="btn" id="sy-now">Sync now</button><button class="btn" id="sy-out">Log out</button><button class="btn" id="sy-forget">Remove sync settings</button></div>
+</div><div>
+<h3>Connect Supabase</h3>
+<form id="sy-form">
+<label>Project URL<input id="sy-url" type="url" placeholder="https://abcd.supabase.co" autocomplete="off"></label>
+<label>Anon or publishable key<input id="sy-key" type="text" autocomplete="off" spellcheck="false"></label>
+<label>Your email<input id="sy-mail" type="email" autocomplete="email"></label>
+<div class="row"><button class="btn go">Save and email me a login link</button></div>
+<p id="sy-msg" class="s" role="alert" style="margin-top:8px"></p>
+</form>
+</div></div>
+<h3>One-time Supabase setup</h3>
+<ol>
+<li>Create a free project at supabase.com.</li>
+<li>In SQL Editor, run the SQL below (Copy button).</li>
+<li>In Authentication, URL Configuration, set Site URL to this page's address: <b id="sy-here"></b></li>
+<li>From Project Settings, API, copy the project URL and the anon or publishable key into the form above. This key is meant to be public; the row rules in the SQL keep your data yours.</li>
+<li>Open the emailed link on each device once. After that, changes sync when you open the page, when you switch back to it, and a second after each change.</li>
+</ol>
+<div class="row sp"><b>SQL</b><button class="btn" id="sql-copy">Copy</button></div>
+<pre id="sql">create table if not exists public.tracker_docs (
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  path text not null,
+  data jsonb,
+  deleted boolean not null default false,
+  t bigint not null,
+  primary key (user_id, path)
+);
+alter table public.tracker_docs enable row level security;
+create policy "own rows" on public.tracker_docs
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);</pre>
+</div></div></section>
+</main>
+<style>#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;z-index:9}#toast button{background:none;border:0;min-height:44px;padding:0 14px;font-weight:600;text-decoration:underline}</style>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script type="application/json" id="data">[
+{"n":1,"theme":"Arrays, hashing, complexity","a":["Tensors, autograd, backprop","Micrograd-style autograd engine; train a tiny MLP"],"b":["LLM APIs, prompting, Pydantic structured outputs, streaming","CLI assistant that returns validated JSON"],"days":[["Day 1","Big-O, amortised cost, hash table internals, collisions",[[1,"Two Sum"],[217,"Contains Duplicate"]]],["Day 2","Frequency counting, canonical keys, Python Counter and defaultdict",[[242,"Valid Anagram"],[49,"Group Anagrams"]]],["Day 3","Bucket sort by count, prefix and suffix products",[[347,"Top K Frequent Elements"],[238,"Product of Array Except Self"]]],["Day 4","Sets for O(n) sequences, composite keys",[[128,"Longest Consecutive Sequence"],[36,"Valid Sudoku"]]],["Day 5","Length-prefixed encoding, using the array itself as a hash table",[[271,"Encode and Decode Strings (P)"],[41,"First Missing Positive"]]]],"design":"Capacity estimation, then a URL shortener","topics":"requirements, QPS and storage maths, API shape, base62 IDs, redirects, read-heavy caching","spec":"put, get, delete, tombstones, load factor 0.7, resize, collision test","build":"Hash map with open addressing and resizing","pass":"you explain why hash lookup is O(1) on average and O(n) at worst","ax":{"f":"Understand backprop well enough to write it from a blank file.","s1":["Backprop by hand","Derivatives and the chain rule on a computation graph; local gradients; topological order for the backward pass; why gradients accumulate with +=."],"s2":["Tensors and PyTorch autograd","Shapes, broadcasting, strides and views; requires_grad, .grad, no_grad; gradient checking against finite differences."],"b":["Write a scalar Value class with +, *, pow, exp, tanh and backward()","Build Neuron, Layer and MLP on top of it","Train on a toy 2-D dataset (make_moons) with plain SGD","Check every gradient against PyTorch to 1e-6"],"r":["Karpathy, Neural Networks: Zero to Hero, lecture 1 (micrograd)","Stanford CS231n notes: backpropagation"],"q":["Why must gradients accumulate rather than overwrite?","In the backward pass of a broadcast add, which dimensions do you sum over?"]},"bx":{"f":"Call LLMs reliably from code and get typed output back.","s1":["LLM APIs and prompting","Message roles; temperature and top-p; tokens and cost; system prompts; few-shot examples."],"s2":["Structured outputs","JSON schema and Pydantic models; validation and retry with the error fed back; streaming; rate limits and backoff."],"b":["Typer CLI: question in, Pydantic answer out (answer, confidence, sources)","Stream text, then validate the final object","Retry once on validation error; log tokens and cost","20 test cases"],"r":["Anthropic, Building effective agents (2024)","Azure OpenAI structured outputs docs","Pydantic docs: models and validators"],"q":["When does JSON mode still fail a schema?","How would you cap the cost of one request?"]}},
+{"n":2,"theme":"Two pointers, prefix sums","a":["Language modelling, cross-entropy, bigram and MLP models","Character-level name generator in PyTorch","A-B1: character LM with loss curves and sampling CLI"],"b":["Embeddings, chunking, pgvector","Ingest public equipment manuals into pgvector","B-B1: document ingestion service with tests"],"days":[["Day 1","Converging pointers and when sorted order makes them valid",[[125,"Valid Palindrome"],[167,"Two Sum II"]]],["Day 2","Fixing one element, skipping duplicates, greedy pointer moves",[[15,"3Sum"],[11,"Container With Most Water"]]],["Day 3","Left and right maxima, three-way partition",[[42,"Trapping Rain Water"],[75,"Sort Colors"]]],["Day 4","Prefix sum plus hash map, remainders",[[560,"Subarray Sum Equals K"],[523,"Continuous Subarray Sum"]]],["Day 5","2-D prefix sums, next-permutation steps",[[304,"Range Sum Query 2D"],[31,"Next Permutation"]]]],"design":"Pastebin with object storage","topics":"object storage versus database, metadata split, expiry jobs, CDN, HTTP and TLS basics","spec":"stream lines, parse fields, top 10 endpoints, error rate per minute, constant memory","build":"Log parser using generators that handles files larger than memory","pass":"you prove why moving the shorter wall in problem 11 is safe","ax":{"f":"Treat language modelling as next-token prediction and know the loss you will watch for 32 weeks.","s1":["Counting models","Bigram model from counts; probabilities and sampling; negative log-likelihood; cross-entropy; smoothing."],"s2":["Neural language model","Embeddings and a fixed context window (Bengio 2003); train/val/test split; overfit one batch first; learning-rate search; sensible initialisation."],"b":["Bigram baseline on a names dataset, with its loss","MLP model with embeddings and a 3–8 character context","Plot train and val loss; sample with a temperature flag","Package as A-B1: CLI, tests, loss-curve image"],"r":["Karpathy, makemore parts 1–3","Bengio et al. 2003, A Neural Probabilistic Language Model"],"q":["What is the loss of a uniform guess over 27 characters? (ln 27 ≈ 3.30)","What does temperature do to the output distribution?"]},"bx":{"f":"Turn documents into searchable vectors.","s1":["Embeddings and chunking","What embeddings capture; cosine versus dot product; choosing a model; fixed, recursive and heading-based chunking; overlap; metadata."],"s2":["pgvector","The vector type; HNSW versus IVFFlat; distance operators; metadata filters; Postgres in Docker."],"b":["Parse the manuals, chunk by heading, embed in batches","Upsert with a content hash so re-runs are idempotent","HNSW index","Tests for the chunker and idempotency; ship B-B1"],"r":["pgvector README","Chunking-strategies guide in the LlamaIndex or LangChain docs"],"q":["HNSW or IVFFlat here, and why?","What chunk size did you choose, and what evidence supports it?"]}},
+{"n":3,"theme":"Sliding window, substring search","a":["Scaled dot-product and multi-head attention, causal mask","Multi-head attention from scratch, tested against PyTorch SDPA"],"b":["Retrieve-then-generate, citations","Naive RAG that answers with cited sources"],"days":[["Day 1","Running minimum, variable window with last-seen index",[[121,"Best Time to Buy and Sell Stock"],[3,"Longest Substring Without Repeating Characters"]]],["Day 2","Window validity rules, fixed-size window",[[424,"Longest Repeating Character Replacement"],[567,"Permutation in String"]]],["Day 3","Need and have counters, monotonic deque",[[76,"Minimum Window Substring"],[239,"Sliding Window Maximum"]]],["Day 4","Shrink-while-valid, anagram windows",[[209,"Minimum Size Subarray Sum"],[438,"Find All Anagrams"]]],["Day 5","At most K distinct, KMP failure table",[[904,"Fruit Into Baskets"],[28,"First Occurrence in a String (use KMP)"]]]],"design":"Distributed rate limiter","topics":"fixed window, sliding log, token bucket, leaky bucket, atomic counters, clock drift, fail open or closed","spec":"both algorithms behind one interface, injected clock, 20-thread test","build":"Thread-safe rate limiter: token bucket and sliding window","pass":"you write the variable-window template in under 4 min","ax":{"f":"Build attention from scratch and prove it matches PyTorch.","s1":["Self-attention","Attention as a soft lookup; queries, keys, values; scaling by √d_k; causal mask; numerically safe softmax."],"s2":["Multi-head attention","Splitting heads with reshape and transpose; output projection; O(n²·d) cost; attention dropout."],"b":["Write a multi-head attention module","Test it against F.scaled_dot_product_attention (atol 1e-5), with and without the causal mask","Prove causality: change a future token and show earlier outputs do not move","Time yours against SDPA at 256, 1k and 4k tokens"],"r":["Vaswani et al. 2017, Attention Is All You Need, section 3","Karpathy, Let's build GPT: from scratch","Jay Alammar, The Illustrated Transformer"],"q":["Why divide by √d_k?","How much memory does the attention matrix take at 4,096 tokens in fp32?"]},"bx":{"f":"Answer questions from the manuals with citations you can check.","s1":["Retrieve then generate","Top-k and thresholds; prompt layout; citation format; refusing when the context lacks the answer."],"s2":["Grounding","Hallucination modes; checking that each cited span exists in its chunk."],"b":["Query, embed, retrieve top-k, answer with [doc:page] citations","Reject answers whose citations do not match","A not-found path","10 smoke questions"],"r":["Lewis et al. 2020, Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks","Anthropic, Introducing Contextual Retrieval (2024)"],"q":["How do you catch an invented citation?","What happens when every retrieved chunk is irrelevant?"]}},
+{"n":4,"theme":"Stacks, queues","a":["Transformer block: residuals, LayerNorm, MLP, positional encodings","GPT block stack on Tiny Shakespeare","A-B2: 10M-parameter mini-GPT that generates text"],"b":["Eval basics: golden sets, recall@k, faithfulness","50-question golden set with baseline scores","B-B2: RAG v0 with eval harness"],"days":[["Day 1","Matching pairs, storing extra state on a stack",[[20,"Valid Parentheses"],[155,"Min Stack"]]],["Day 2","Monotonic decreasing stack, reasoning from the end",[[739,"Daily Temperatures"],[853,"Car Fleet"]]],["Day 3","Previous and next smaller bounds, expression evaluation with signs",[[84,"Largest Rectangle in Histogram"],[224,"Basic Calculator"]]],["Days 4–5","Capstone, stages 1 to 4",[]]],"design":"Single-node key-value store","topics":"hash index, append-only log, snapshots, compaction, durability and fsync","spec":"each stage keeps all earlier tests green; no global state","build":"","pass":"you explain why every element enters and leaves the stack once","ax":{"f":"Assemble a full GPT and train a 10M model that writes readable text.","s1":["Transformer block","Residual stream; pre-LN versus post-LN; LayerNorm; MLP with 4× expansion and GELU; learned and sinusoidal positions."],"s2":["Model details","Weight tying; init with std 0.02 and scaled residual projections; parameter count ≈ 12·L·d²; AdamW basics."],"b":["GPT class: about 6 layers, d = 384, 6 heads, 256-token context","Train on Tiny Shakespeare for a few thousand steps","Sample text and log loss to MLflow","Ship A-B2 and the month 1 capstone"],"r":["Karpathy, nanoGPT repository","Radford et al. 2019, Language Models are Unsupervised Multitask Learners (GPT-2)","Xiong et al. 2020, On Layer Normalization in the Transformer Architecture"],"q":["Count your model's parameters by hand, then check in code.","Why does pre-LN train more stably than post-LN?"]},"bx":{"f":"Measure before you improve anything.","s1":["Golden sets and retrieval metrics","Question types: factoid, multi-part, unanswerable; gold chunk IDs; recall@k, MRR, nDCG."],"s2":["Generation metrics","Faithfulness, answer relevance, correctness; reference-based versus reference-free; LLM-graded versus human."],"b":["50 questions with gold chunk IDs","Harness for recall@5 and @10, MRR and faithfulness, logged to MLflow","Baseline report; ship B-B2 and the month 1 capstone"],"r":["Ragas docs: metrics","Hamel Husain, Your AI Product Needs Evals"],"q":["Why include unanswerable questions?","When do recall@10 and MRR disagree?"]},"mo":{"A":["Mini-GPT from scratch","A 10M-parameter GPT with your own attention and blocks, trained on Tiny Shakespeare","It samples readable text"],"B":["RAG v0 with evals","pgvector RAG over the manuals with cited answers and a 50-question set","Baseline scores are recorded"],"C":["Capstone 1: in-memory database","Set, get, delete, prefix scan, TTL, point-in-time restore. One stage at a time, no reading ahead","All stages pass in one 90 min re-run"]}},
+{"n":5,"theme":"Binary search","a":["Tokenisation: BPE, byte-level, SentencePiece","Own BPE tokenizer, 16k vocabulary"],"b":["BM25, hybrid search, reciprocal rank fusion","Hybrid retriever vs dense-only"],"days":[["Day 1","Loop invariants, half-open ranges, flattened matrix",[[704,"Binary Search"],[74,"Search a 2D Matrix"]]],["Day 2","Binary search on the answer, rotated minimum",[[875,"Koko Eating Bananas"],[153,"Find Minimum in Rotated Sorted Array"]]],["Day 3","Choosing the sorted half, lower and upper bound",[[33,"Search in Rotated Sorted Array"],[34,"First and Last Position"]]],["Day 4","Searching unsorted peaks, search over timestamps",[[162,"Find Peak Element"],[981,"Time Based Key-Value Store"]]],["Day 5","Feasibility checks, partitioning two arrays",[[1011,"Ship Packages Within D Days"],[4,"Median of Two Sorted Arrays"]]]],"design":"Consistent hashing and replication","topics":"hash ring, virtual nodes, leader-follower, quorum reads and writes, replication lag, CAP","spec":"sorted key file, sparse index every 4 KB, get and range, corrupted-file check","build":"Sorted on-disk file with a sparse index and binary-search reads","pass":"you write lower bound and upper bound without an off-by-one","ax":{"f":"Own the tokenizer your models will use.","s1":["Byte-level BPE","The merge algorithm; byte-level base vocabulary; GPT-2 regex pre-tokenisation; special tokens."],"s2":["Tokenizer design","SentencePiece and unigram models; vocabulary size versus sequence length and embedding size; failure cases: numbers, whitespace, non-English text."],"b":["BPE trainer, encoder and decoder","Train a 16k vocabulary on a FineWeb-Edu sample plus the manuals","Round-trip tests on odd Unicode","Compare tokens per character with tiktoken's GPT-2 encoding"],"r":["Karpathy, Let's build the GPT Tokenizer","Sennrich et al. 2016, Neural Machine Translation of Rare Words with Subword Units","Kudo and Richardson 2018, SentencePiece"],"q":["Why can a byte-level tokenizer never produce an unknown token?","What does doubling the vocabulary do to sequence length and parameter count?"]},"bx":{"f":"Combine keyword and vector search.","s1":["BM25","Term-frequency saturation (k1) and length normalisation (b); when keywords win: part numbers, error codes."],"s2":["Fusion","Score fusion versus reciprocal rank fusion (k = 60); per-query analysis."],"b":["BM25 index over the same chunks","RRF fusion with dense results","Eval dense, BM25 and hybrid by question type"],"r":["Robertson and Zaragoza 2009, The Probabilistic Relevance Framework: BM25 and Beyond","Cormack et al. 2009, Reciprocal Rank Fusion"],"q":["Why does RRF need no score normalisation?","Which question types did BM25 win?"]}},
+{"n":6,"theme":"Linked lists","a":["Data pipelines: dedup, filtering, sharding","Tokenised, sharded dataset: FineWeb-Edu sample plus manuals","A-B3: tokenizer and data pipeline package with tests"],"b":["Rerankers, query rewriting, HyDE, multi-query","Reranker and query rewriter; eval set grown to 150","B-B3: hybrid, reranked retrieval with measured gain"],"days":[["Day 1","Pointer reversal, dummy head",[[206,"Reverse Linked List"],[21,"Merge Two Sorted Lists"]]],["Day 2","Fast and slow pointers, split-reverse-merge",[[141,"Linked List Cycle"],[143,"Reorder List"]]],["Day 3","Fixed gap between pointers, cloning with a map",[[19,"Remove Nth Node From End"],[138,"Copy List with Random Pointer"]]],["Day 4","Carry handling, cycle entry proof",[[2,"Add Two Numbers"],[287,"Find the Duplicate Number"]]],["Day 5","Heap merge versus pairwise merge, reversal in groups",[[23,"Merge k Sorted Lists"],[25,"Reverse Nodes in k-Group"]]]],"design":"Distributed cache","topics":"cache-aside, write-through, write-back, eviction, stampede, hot keys, invalidation","spec":"O(1) get and put with your own doubly linked list, lazy TTL expiry, stats","build":"LRU cache with TTL and hit-rate stats","pass":"you reverse a sublist on paper with no lost pointer","ax":{"f":"Build a dataset you would trust to pretrain on.","s1":["Cleaning web data","Text extraction; language ID; quality and heuristic filters; exact dedup by hash and near dedup with MinHash LSH."],"s2":["Tokenise and shard","uint16 token shards; memory-mapped loading; split train and val by document; data-mix ratios."],"b":["Filter and dedup a FineWeb-Edu sample plus the manuals","Tokenise with your BPE into .bin shards with a manifest","Memory-mapped DataLoader with random windows","Ship A-B3 as a package with tests"],"r":["Penedo et al. 2024, The FineWeb Datasets","Lee et al. 2022, Deduplicating Training Data Makes Language Models Better"],"q":["Why split by document and not by token?","What share of your data did dedup remove?"]},"bx":{"f":"Make retrieval precise.","s1":["Rerankers","Cross-encoders versus bi-encoders; rerank depth; latency cost."],"s2":["Query transformation","Rewriting, multi-query, HyDE, step-back; when each helps."],"b":["Cross-encoder reranker, top 50 to top 5","Query rewriter","Grow the golden set to 150","Ablation table of gain and latency; ship B-B3"],"r":["Nogueira and Cho 2019, Passage Re-ranking with BERT","Gao et al. 2022, Precise Zero-Shot Dense Retrieval without Relevance Labels (HyDE)"],"q":["What rerank depth balances gain and latency?","When does HyDE hurt?"]}},
+{"n":7,"theme":"Sorting, intervals","a":["AdamW, warmup and cosine LR, bf16, grad accumulation, checkpoints","Training loop with resume and MLflow logging"],"b":["Context engineering: budgets, compression, long context vs RAG","Context packer with a token budget"],"days":[["Day 1","Sort by start, merging and inserting",[[56,"Merge Intervals"],[57,"Insert Interval"]]],["Day 2","Sort by end, exchange argument, overlap test",[[435,"Non-overlapping Intervals"],[252,"Meeting Rooms (P)"]]],["Day 3","Sweep line, min-heap of end times, two lists at once",[[253,"Meeting Rooms II (P)"],[986,"Interval List Intersections"]]],["Day 4","Merge sort, quicksort pivots, stability, custom comparators",[[912,"Sort an Array"],[179,"Largest Number"]]],["Day 5","Merging many schedules, ordered insert",[[759,"Employee Free Time (P)"],[729,"My Calendar I"]]]],"design":"Ticket booking with seat contention","topics":"transactions, isolation levels, row locks, optimistic versions, seat holds with expiry","spec":"SQLite or Postgres, book, cancel, list; 50 parallel requests produce one winner","build":"Meeting-room booking service that rejects conflicts under concurrent requests","pass":"you code merge sort and quicksort in 10 min total","ax":{"f":"A training loop you can leave running overnight and resume exactly.","s1":["Optimisation","AdamW and decoupled weight decay; which parameters skip decay; warmup plus cosine decay; gradient clipping."],"s2":["Precision and checkpoints","bf16 versus fp16; gradient accumulation; a checkpoint holds model, optimiser, scheduler, RNG states and data position."],"b":["Config-driven trainer","Resume test: loss after resume matches an unbroken run","Log loss, learning rate, grad norm and tokens/s to MLflow"],"r":["Loshchilov and Hutter 2019, Decoupled Weight Decay Regularization","Karpathy, Let's reproduce GPT-2 (124M)"],"q":["What is your effective batch size in tokens?","Why does bf16 need no loss scaling?"]},"bx":{"f":"Spend the context window deliberately.","s1":["Context budgets","System, history, retrieved text and tools; lost in the middle; ordering."],"s2":["Compression","History summaries; extractive compression; dedup; long context versus RAG on cost and latency."],"b":["Context packer with token budget, priorities, dedup and ordering","Answer quality at 2k, 4k and 8k budgets"],"r":["Liu et al. 2023, Lost in the Middle","Anthropic, Effective context engineering for AI agents (2025)"],"q":["Where do you place the best chunk?","What does each budget cost per query?"]}},
+{"n":8,"theme":"Class design","a":["Scaling laws, compute budgets, perplexity, HellaSwag","Pretrain a ~124M GPT on a rented GPU","A-B4: pretraining run with eval report"],"b":["LLM-as-judge calibration, error analysis, CI eval gates","Calibrated judge; CI job that fails on regressions","B-B4: retrieval service gated by evals in CI"],"days":[["Day 1","Hash map plus linked list, frequency buckets",[[146,"LRU Cache"],[460,"LFU Cache"]]],["Day 2","Array plus index map, merging recent items",[[380,"Insert Delete GetRandom O(1)"],[355,"Design Twitter"]]],["Day 3","Ring buffer counters, modelling state in classes",[[362,"Design Hit Counter (P)"],[1396,"Design Underground System"]]],["Days 4–5","Capstone, then a concurrency test",[]]],"design":"Payment system","topics":"double-entry ledger, idempotency keys, sagas, outbox pattern, reconciliation; SOLID, composition over inheritance","spec":"integer money, lock ordering, audit history, scheduled payments run once","build":"","pass":"you justify every class and lock in the capstone","ax":{"f":"Pretrain a GPT-2-size model and compare it honestly.","s1":["Scaling laws","Kaplan versus Chinchilla (about 20 tokens per parameter); compute C ≈ 6·N·D; budgeting a run in GPU-hours."],"s2":["Evaluation","Held-out loss in bits per byte, which stays comparable across tokenizers; HellaSwag scored by completion likelihood; MFU."],"b":["Rent one GPU; train a ~124M model on about 2.5B tokens","Checkpoint hourly; watch for loss spikes","Eval report against GPT-2 124M: bits per byte and HellaSwag","Ship A-B4 and the month 2 capstone"],"r":["Hoffmann et al. 2022, Training Compute-Optimal Large Language Models (Chinchilla)","Kaplan et al. 2020, Scaling Laws for Neural Language Models","Zellers et al. 2019, HellaSwag"],"q":["What is C for 124M parameters and 2.5B tokens? (about 1.9e18 FLOPs)","Why is perplexity not comparable across tokenizers?"]},"bx":{"f":"Build evals that can block a release.","s1":["LLM as judge","Rubrics; pairwise versus pointwise; position bias; calibrating against about 100 of your own labels; Cohen's kappa."],"s2":["Error analysis and CI","Open coding of failures; a failure taxonomy; CI gates, thresholds and flakiness."],"b":["Label 100 answers yourself; calibrate the judge; report agreement","GitLab CI job that runs an eval subset and fails on regression","Ship B-B4 and the month 2 capstone"],"r":["Zheng et al. 2023, Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena","Shankar et al. 2024, Who Validates the Validators?"],"q":["What agreement did your judge reach?","How do you stop flaky CI failures?"]},"mo":{"A":["Own base model v0","A ~124M GPT with your own BPE tokenizer, pretrained on your dataset","The eval report compares it with GPT-2 124M"],"B":["Production retrieval","Hybrid, reranked retrieval packed to a token budget, with a CI eval gate","It beats v0 on recall@10"],"C":["Capstone 2: bank ledger","Deposits, transfers, scheduled payments, account merge, history","50 threads move money and the total never changes"]}},
+{"n":9,"theme":"Binary trees","a":["Llama-style: RoPE, RMSNorm, SwiGLU, GQA","Upgrade to Llama-style; compare loss at equal compute"],"b":["Agent loop from scratch: ReAct, tool calls, stop rules","Agent loop in ~150 lines of Python, no framework"],"days":[["Day 1","Recursion contract, preorder, inorder, postorder",[[226,"Invert Binary Tree"],[104,"Maximum Depth"]]],["Day 2","Returning height while tracking an answer",[[543,"Diameter"],[110,"Balanced Binary Tree"]]],["Day 3","Comparing structures, subtree matching",[[100,"Same Tree"],[572,"Subtree of Another Tree"]]],["Day 4","Using BST order, level-by-level BFS",[[235,"LCA of a BST"],[102,"Level Order Traversal"]]],["Day 5","Last node per level, passing path state down",[[199,"Right Side View"],[1448,"Count Good Nodes"]]]],"design":"File sync such as Dropbox","topics":"chunking, content hashes, deduplication, sync conflicts, metadata database, change notifications","spec":"iterative walk, hash only same-size files, skip symlink loops, report top folders","build":"Disk-usage tool that walks a file tree and finds duplicates","pass":"you write all three traversals both recursively and with a stack","ax":{"f":"Move to a Llama-style model and prove each change at equal compute.","s1":["Position and norm","RoPE: rotating query and key pairs to encode relative position; RMSNorm."],"s2":["MLP and attention","SwiGLU with hidden size ≈ 8/3·d; grouped-query attention; dropping biases."],"b":["Swap in one component at a time","Train each variant at equal FLOPs","Table of loss against tokens per variant"],"r":["Su et al. 2021, RoFormer","Zhang and Sennrich 2019, Root Mean Square Layer Normalization","Shazeer 2020, GLU Variants Improve Transformer","Ainslie et al. 2023, GQA"],"q":["How much does GQA shrink the KV cache?","Why is SwiGLU's hidden size 8/3·d and not 4·d?"]},"bx":{"f":"Write an agent loop with no framework.","s1":["The loop","ReAct; native tool calling; tool schemas; stop rules for final answer, step limit and budget."],"s2":["Robustness","Tool errors returned to the model; retries; loop detection; trajectory logs."],"b":["About 150 lines of Python","Tools: search_manuals, lookup_part, draft_work_order (dry run)","JSONL trajectory logs; 10 task tests"],"r":["Yao et al. 2022, ReAct","Anthropic, Building effective agents (2024)"],"q":["What stops an endless loop?","How does a tool error reach the model?"]}},
+{"n":10,"theme":"Search trees, hard trees","a":["KV cache, temperature, top-k, top-p","KV-cache generation with measured speed-up","A-B5: Llama-style model with fast sampler and CLI chat"],"b":["MCP: spec, tools, resources, prompts, transports","Docs-search MCP server called by your loop","B-B5: own agent loop driving MCP tools"],"days":[["Day 1","Min and max bounds, inorder order",[[98,"Validate BST"],[230,"Kth Smallest in a BST"]]],["Day 2","Building from traversals, path gain versus path answer",[[105,"Build Tree from Preorder and Inorder"],[124,"Maximum Path Sum"]]],["Day 3","Null markers in serialisation, lowest common ancestor",[[297,"Serialize and Deserialize Binary Tree"],[236,"LCA of a Binary Tree"]]],["Day 4","Three delete cases, controlled-stack iterator",[[450,"Delete Node in a BST"],[173,"BST Iterator"]]],["Day 5","Parent links, column and row ordering",[[863,"All Nodes Distance K"],[987,"Vertical Order Traversal"]]]],"design":"Dynamo-style distributed key-value store","topics":"partitioning, vector clocks, read repair, hinted handoff, gossip, B-tree versus LSM storage","spec":"order-configurable nodes, split on insert, range scan, height check after 100k inserts","build":"B-tree with insert and range scan","pass":"you explain why databases use B-trees rather than binary trees","ax":{"f":"Make generation fast and controllable.","s1":["KV cache","Prefill versus decode; cache size = 2 · layers · KV heads · head dim · bytes per token; why decode is memory-bound."],"s2":["Sampling","Temperature, top-k, top-p, repetition penalty; greedy versus sampled output."],"b":["KV-cache generation","Tokens/s with and without the cache at 128 to 2,048 tokens","Sampler and a CLI chat; ship A-B5"],"r":["Pope et al. 2022, Efficiently Scaling Transformer Inference","Holtzman et al. 2019, The Curious Case of Neural Text Degeneration"],"q":["What is your model's KV cache at 2k tokens?","When does top-p beat top-k?"]},"bx":{"f":"Use MCP as the boundary between agent and tools.","s1":["MCP model","Hosts, clients, servers; tools, resources, prompts; JSON-RPC; stdio and Streamable HTTP. Revision 2026-07-28 makes the protocol stateless: no initialize handshake or session ID, and each request carries its own version and capabilities."],"s2":["Building servers","Python SDK (FastMCP); typed tool parameters; error results; testing with MCP Inspector."],"b":["Docs-search MCP server over your retriever","Your week 9 loop calls it as a client","Contract tests; ship B-B5"],"r":["MCP specification 2026-07-28: overview, tools, transports","MCP Python SDK docs"],"q":["When is something a tool, a resource or a prompt?","Why does a stateless protocol scale behind a plain load balancer?"]}},
+{"n":11,"theme":"Heaps, tries","a":["FlashAttention ideas, torch.compile, memory maths, profiling","Profile training; raise tokens/s, report MFU"],"b":["MCP in Go, auth, ClickHouse","Telemetry MCP server in Go over ClickHouse"],"days":[["Day 1","Sift up and down, heapify in O(n), size-K heap",[[703,"Kth Largest in a Stream"],[973,"K Closest Points"]]],["Day 2","Quickselect versus heap, greedy scheduling",[[215,"Kth Largest Element"],[621,"Task Scheduler"]]],["Day 3","Two balanced heaps, trie nodes",[[295,"Median from Data Stream"],[208,"Implement Trie"]]],["Day 4","Wildcard search, trie-pruned board search",[[211,"Add and Search Words"],[212,"Word Search II"]]],["Day 5","Most-frequent-first placement, max-heap by negation",[[767,"Reorganize String"],[1046,"Last Stone Weight"]]]],"design":"Search typeahead","topics":"precomputed top K per prefix, sharding by prefix, offline aggregation, freshness, debounce","spec":"weighted terms, top 5 per prefix, live updates, p99 latency report","build":"Autocomplete service with ranked results","pass":"you implement a binary heap from scratch in 8 min","ax":{"f":"Make training fast and explain where the time goes.","s1":["Memory maths","Weights, gradients and Adam states (about 16 bytes per parameter in mixed precision); activations; activation checkpointing."],"s2":["Speed","The FlashAttention idea: tiling and IO awareness; torch.compile; torch.profiler; MFU."],"b":["Profile one training step","Add compile, flash SDPA, fused AdamW and bf16 one at a time","Report tokens/s and MFU before and after"],"r":["Dao et al. 2022, FlashAttention","PyTorch torch.compile tutorial","Chowdhery et al. 2022, PaLM (appendix on MFU)"],"q":["How much memory does training your 124M model need, and where?","What was your largest single speed-up, and why?"]},"bx":{"f":"Ship a production MCP server in Go.","s1":["Go and ClickHouse","The official Go MCP SDK; typed handlers; context timeouts; ClickHouse MergeTree, ORDER BY and partitions."],"s2":["Auth and safety","MCP authorization over HTTP with OAuth bearer tokens; input validation; query limits."],"b":["Telemetry MCP server: query_alarms, sensor_stats","Parameterised queries only; per-client rate limit","Tests against a ClickHouse container"],"r":["MCP specification: authorization","modelcontextprotocol/go-sdk README","ClickHouse MergeTree docs"],"q":["How do you stop SQL injection through tool arguments?","Why that ORDER BY?"]}},
+{"n":12,"theme":"Backtracking","a":["DDP, FSDP; tensor and pipeline parallel concepts","FSDP run on 2 GPUs","A-B6: multi-GPU training with profiling write-up"],"b":["LangGraph: state, checkpoints, human-in-the-loop, retries","Loop ported to LangGraph with approval step","B-B6: LangGraph agent, 2 MCP servers, approval"],"days":[["Day 1","Choose, explore, undo; include or exclude",[[78,"Subsets"],[46,"Permutations"]]],["Day 2","Reuse and start index, branching by position",[[39,"Combination Sum"],[17,"Letter Combinations of a Phone Number"]]],["Day 3","Grid marking, column and diagonal sets",[[79,"Word Search"],[51,"N-Queens"]]],["Days 4–5","Capstone finish: compaction and crash test",[]]],"design":"News feed","topics":"fan-out on write versus read, celebrity accounts, ranking, cursor pagination, feed cache","spec":"checksummed log, immutable sorted files, Bloom filter per file, merge compaction, recovery","build":"","pass":"a kill during a write loses no acknowledged data","ax":{"f":"Train across GPUs and understand the sharding.","s1":["Data parallel","DDP: all-reduce, gradient buckets, torchrun."],"s2":["Sharding","FSDP and ZeRO stages 1–3; tensor and pipeline parallelism as concepts."],"b":["FSDP run on 2 GPUs","Scaling efficiency against 1 GPU","Profiling write-up; ship A-B6 and the month 3 capstone"],"r":["Rajbhandari et al. 2020, ZeRO","Zhao et al. 2023, PyTorch FSDP","Shoeybi et al. 2019, Megatron-LM"],"q":["What does ZeRO-3 shard that ZeRO-1 does not?","What scaling efficiency did you get, and what limited it?"]},"bx":{"f":"Make the agent durable and put a human in the loop.","s1":["LangGraph v1","StateGraph, nodes, edges, reducers; Postgres checkpointer; create_agent from LangChain v1 (it replaced create_react_agent) versus a custom graph."],"s2":["Human in the loop","interrupt() and Command(resume=...); retries; node timeouts."],"b":["Port the loop to LangGraph with both MCP servers (langchain-mcp-adapters)","Approval interrupt before a work order is drafted","Resume after killing the process; record the demo; ship B-B6 and the month 3 capstone"],"r":["LangGraph docs: Graph API, persistence, interrupts","LangChain v1 docs: create_agent"],"q":["What is stored in a checkpoint?","What happens if the process dies while waiting for approval?"]},"mo":{"A":["Llama-style base v1","RoPE, RMSNorm, SwiGLU, GQA, a KV cache and FSDP on 2 GPUs","Tokens/s and MFU are reported"],"B":["Agent loop and MCP","Your own loop, then LangGraph, with docs and telemetry MCP servers (telemetry in Go)","The demo video is recorded"],"C":["Quarterly capstone A: LSM key-value store","Write-ahead log, memtable, sorted files, Bloom filter, compaction","Survives a kill mid-write; benchmark in README"]}},
+{"n":13,"theme":"Graph traversal","a":["SFT, chat templates, instruction data","SFT your base model into a small chat model"],"b":["Ontology design: classes, relations, RDF / OWL vs property graph","Equipment ontology: machine, module, part, alarm, failure mode, procedure"],"days":[["Day 1","Adjacency lists, flood fill, cloning with a visited map",[[200,"Number of Islands"],[133,"Clone Graph"]]],["Day 2","Component size, multi-source BFS",[[695,"Max Area of Island"],[994,"Rotting Oranges"]]],["Day 3","Searching inward from borders",[[417,"Pacific Atlantic Water Flow"],[130,"Surrounded Regions"]]],["Day 4","Three-colour cycle check, Kahn’s algorithm",[[207,"Course Schedule"],[210,"Course Schedule II"]]],["Day 5","Distance fill, shortest path in unweighted grids",[[286,"Walls and Gates (P)"],[1091,"Shortest Path in Binary Matrix"]]]],"design":"Web crawler at a billion pages","topics":"URL frontier, politeness, robots.txt, DNS caching, content deduplication, crawl traps","spec":"visited set, per-host limits, depth cap, retries, graceful stop; compare threads and asyncio","build":"Web crawler, written with threads and again with asyncio","pass":"you choose BFS or DFS and defend it in one sentence","ax":{"f":"Turn your base model into a chat model.","s1":["SFT basics","Instruction data; chat templates and special tokens; masking the loss on prompt tokens."],"s2":["Data","Open SFT mixes; synthetic data from a teacher; sequence packing; quality over quantity."],"b":["SFT your base model with a chat template","Before and after samples on held-out prompts","Simple win-rate with a judge"],"r":["Ouyang et al. 2022, Training language models to follow instructions (InstructGPT)","Zhou et al. 2023, LIMA","Hugging Face TRL SFTTrainer docs"],"q":["Why mask the loss on prompt tokens?","What new tokens did your chat template add?"]},"bx":{"f":"Model the equipment domain as an ontology.","s1":["Ontology basics","Classes, properties, individuals; RDF triples; RDFS and OWL; against a labelled property graph."],"s2":["Domain modelling","Machine, module, part, alarm, failure mode, procedure; competency questions."],"b":["OWL ontology in Protégé","Matching Neo4j property-graph schema","10 competency questions answered by hand"],"r":["Noy and McGuinness, Ontology Development 101","W3C OWL 2 Primer","Neo4j graph data modelling guide"],"q":["Where does OWL reasoning earn its keep here?","Which competency question was hardest to model?"]}},
+{"n":14,"theme":"Shortest paths, union-find","a":["LoRA and QLoRA on an open 7–8B model","LoRA-tune the 8B model on equipment Q&A","A-B7: own chat model and tuned 8B side by side"],"b":["Ontology-constrained entity and relation extraction","Extraction pipeline loading manuals and work orders into Neo4j","B-B7: knowledge graph validated against the ontology"],"days":[["Day 1","Union-find, path compression, union by rank",[[684,"Redundant Connection"],[323,"Number of Connected Components (P)"]]],["Day 2","Tree conditions, implicit graphs of words",[[261,"Graph Valid Tree (P)"],[127,"Word Ladder"]]],["Day 3","Dijkstra, Bellman-Ford with limited edges",[[743,"Network Delay Time"],[787,"Cheapest Flights Within K Stops"]]],["Day 4","Prim and Kruskal, minimising the maximum edge",[[1584,"Min Cost to Connect All Points"],[778,"Swim in Rising Water"]]],["Day 5","Merging identities, weighted relations",[[721,"Accounts Merge"],[399,"Evaluate Division"]]]],"design":"Distributed job scheduler","topics":"cron parsing, leader election, leases, at-least-once runs, priorities, worker heartbeats","spec":"cycle detection, ready queue, parallel limit, fail-fast option, critical-path report","build":"Task runner that executes a dependency graph in parallel","pass":"you say which shortest-path algorithm fits each weight type","ax":{"f":"Adapt an open 8B model cheaply with LoRA.","s1":["LoRA","W + B·A; rank and alpha; which modules to target; trainable-parameter count."],"s2":["QLoRA","4-bit NF4; double quantisation; paged optimisers; PEFT and TRL set-up."],"b":["Build 1–5k equipment Q&A pairs from the manuals, with citations","LoRA-tune an open 7–8B instruct model","Side by side with your own chat model; ship A-B7"],"r":["Hu et al. 2021, LoRA","Dettmers et al. 2023, QLoRA","Hugging Face PEFT docs"],"q":["How many trainable parameters at rank 16 on the attention projections?","How much GPU memory does QLoRA on 8B need?"]},"bx":{"f":"Fill a knowledge graph that obeys the ontology.","s1":["Extraction","LLM entity and relation extraction with the ontology as a Pydantic schema; entity resolution."],"s2":["Neo4j","Cypher basics; MERGE for idempotent loads; constraints."],"b":["Extract from manuals and work orders","Resolve duplicates; MERGE into Neo4j","Validation report against the ontology; ship B-B7"],"r":["Neo4j Cypher manual: MERGE and constraints","Neo4j LLM Knowledge Graph Builder docs"],"q":["What precision did you get on 30 hand-labelled documents?","How do you resolve two names for one part?"]}},
+{"n":15,"theme":"Concurrency, advanced graphs","a":["Function-calling and JSON-output fine-tuning","Teacher tool-call traces; fine-tune on them"],"b":["GraphRAG: community summaries, local and global search, Text2Cypher","GraphRAG retriever with Text2Cypher"],"days":[["Day 1","Threads, locks, events, race conditions",[[1114,"Print in Order"],[1115,"Print FooBar Alternately"]]],["Day 2","Condition variables, semaphores, spurious wake-ups",[[1188,"Design Bounded Blocking Queue (P)"],[1195,"Fizz Buzz Multithreaded"]]],["Day 3","Shared visited sets, ordering from constraints",[[1242,"Web Crawler Multithreaded (P)"],[269,"Alien Dictionary (P)"]]],["Day 4","Eulerian path, bridges with low-link values",[[332,"Reconstruct Itinerary"],[1192,"Critical Connections"]]],["Day 5","Routes as nodes, memoised DFS on a DAG",[[815,"Bus Routes"],[329,"Longest Increasing Path in a Matrix"]]]],"design":"Message queue such as Kafka","topics":"partitions, offsets, consumer groups, ordering, retention, exactly-once limits; processes, threads and the Python GIL","spec":"bounded queue, submit, cancel, exceptions through futures, drain or stop now","build":"Thread pool with futures, cancellation and clean shutdown","pass":"you name the four deadlock conditions and how you break each","ax":{"f":"Teach the model to call tools reliably.","s1":["Tool-call formats","Tool schemas in the chat template; JSON arguments; constrained decoding with a grammar."],"s2":["Trace data","Teacher traces on your MCP tools; filter for correct calls; include cases where no tool is needed."],"b":["Collect 2–5k teacher traces","LoRA fine-tune on them","Measure valid JSON rate, right tool and right arguments"],"r":["Schick et al. 2023, Toolformer","Patil et al. 2023, Gorilla","Berkeley Function Calling Leaderboard (BFCL)"],"q":["Which error type dominated: format, tool choice or arguments?","Why train on examples that need no tool?"]},"bx":{"f":"Retrieve over the graph, not just the text.","s1":["GraphRAG","Entity graphs; Leiden communities; community summaries; local versus global search."],"s2":["Text2Cypher","Schema in the prompt; few-shot examples; EXPLAIN before running; read-only database user."],"b":["GraphRAG retriever with local and global modes","Text2Cypher with guardrails"],"r":["Edge et al. 2024, From Local to Global: A Graph RAG Approach","Neo4j Text2Cypher docs"],"q":["When does global search beat vector RAG?","How do you block a write query?"]}},
+{"n":16,"theme":"Greedy","a":["LLM evals: lm-evaluation-harness, domain benchmarks, LLM judge","Eval harness: base vs SFT vs API","A-B8: tool-calling model passing function-call eval"],"b":["Hybrid graph + vector retrieval; multi-hop evals","GraphRAG vs vector RAG on multi-hop questions","B-B8: GraphRAG as an MCP server"],"days":[["Day 1","Kadane’s algorithm, furthest reach",[[53,"Maximum Subarray"],[55,"Jump Game"]]],["Day 2","Jumps as BFS levels, restart argument",[[45,"Jump Game II"],[134,"Gas Station"]]],["Day 3","Last occurrence cuts, range of possible states",[[763,"Partition Labels"],[678,"Valid Parenthesis String"]]],["Days 4–5","Capstone and failure tests",[]]],"design":"CI/CD platform","topics":"build isolation, artifact storage, caching, log streaming, secrets, rollout and rollback","spec":"visibility timeout, exponential backoff with jitter, dead-letter queue, dependency order","build":"","pass":"you give a counterexample for a wrong greedy","ax":{"f":"Measure your models the way a lab would.","s1":["Standard evals","lm-evaluation-harness; few-shot; log-likelihood versus generative tasks; contamination."],"s2":["Domain evals","200 equipment questions; a function-call eval; an LLM judge with a rubric."],"b":["One harness: base, SFT, tuned 8B and an API model","Pass the function-call eval","Ship A-B8 and the month 4 capstone"],"r":["EleutherAI lm-evaluation-harness docs","Liang et al. 2022, HELM"],"q":["How big a gap is noise on 200 questions?","Which eval would you trust for a go or no-go decision?"]},"bx":{"f":"Prove graph retrieval pays on multi-hop questions.","s1":["Hybrid routing","Choosing vector, graph or both per question."],"s2":["Multi-hop evaluation","Question decomposition; multi-hop question design."],"b":["50 multi-hop questions","GraphRAG against vector RAG","GraphRAG as an MCP server; ship B-B8 and the month 4 capstone"],"r":["Yang et al. 2018, HotpotQA","Microsoft GraphRAG docs"],"q":["Which hop type fails most?","What does graph retrieval cost in latency?"]},"mo":{"A":["Own instruct models","An SFT chat model from scratch, plus a LoRA-tuned 8B model with tool calling","It passes the function-call eval"],"B":["GraphRAG with ontology","Equipment ontology, Neo4j knowledge graph, Text2Cypher and a GraphRAG MCP server","It beats vector RAG on multi-hop questions"],"C":["Capstone 3: fault-tolerant job queue","Leases, retries, dead-letter queue, dependencies","Killing a worker loses no job"]}},
+{"n":17,"theme":"1-D DP","a":["Preference data, reward models, DPO; RLHF, PPO, GRPO concepts","DPO run on preference pairs"],"b":["Multi-agent: supervisor, planner-executor, reflection","Supervisor with telemetry, researcher and actor agents"],"days":[["Day 1","State, transition, base case; memo to table",[[70,"Climbing Stairs"],[198,"House Robber"]]],["Day 2","Circular case split, expanding around a centre",[[213,"House Robber II"],[5,"Longest Palindromic Substring"]]],["Day 3","Counting palindromes, counting decodings",[[647,"Palindromic Substrings"],[91,"Decode Ways"]]],["Day 4","Unbounded choice, tracking minimum and maximum",[[322,"Coin Change"],[152,"Maximum Product Subarray"]]],["Day 5","Word segmentation, O(n log n) subsequence",[[139,"Word Break"],[300,"Longest Increasing Subsequence"]]]],"design":"Chat such as Slack","topics":"WebSockets, presence, message ordering, delivery receipts, offline sync, group fan-out","spec":"key from arguments, LRU eviction, TTL, per-key lock, cache info","build":"Memoisation decorator with size limit, TTL and thread safety","pass":"you state the DP in one sentence before coding it","ax":{"f":"Align with preferences without a reward model.","s1":["Preference learning","Preference pairs; Bradley–Terry reward models; RLHF with PPO in outline."],"s2":["DPO and GRPO","DPO's implicit reward and β; GRPO's group-relative advantage with no critic."],"b":["Build 1–3k chosen and rejected pairs with a judge","DPO run","Win-rate against the SFT model"],"r":["Rafailov et al. 2023, Direct Preference Optimization","Shao et al. 2024, DeepSeekMath (GRPO)"],"q":["What does β control in DPO?","How can DPO make outputs worse while loss improves?"]},"bx":{"f":"Split work across agents only where it pays.","s1":["Patterns","Supervisor, planner–executor, hand-offs, reflection; when one agent is enough."],"s2":["LangGraph multi-agent","Subgraphs; shared versus private state."],"b":["Supervisor over telemetry, researcher and actor agents","Cost and accuracy against a single agent"],"r":["Anthropic, How we built our multi-agent research system (2025)","Shinn et al. 2023, Reflexion"],"q":["What did multi-agent cost in tokens?","Which task needed it?"]}},
+{"n":18,"theme":"2-D DP","a":["Distillation, teacher to student","Distil the triage task into your 8B","A-B9: aligned, distilled model with before / after eval"],"b":["Agent memory; trajectory and tool-accuracy evals","Memory store and trajectory eval suite","B-B9: multi-agent system with trajectory evals"],"days":[["Day 1","Grid DP, two-string tables",[[62,"Unique Paths"],[1143,"Longest Common Subsequence"]]],["Day 2","Loop order in coin counting, signed subset sums",[[518,"Coin Change II"],[494,"Target Sum"]]],["Day 3","Matching two sources, insert-delete-replace",[[97,"Interleaving String"],[72,"Edit Distance"]]],["Day 4","Counting matches, state machine for trading",[[115,"Distinct Subsequences"],[309,"Best Time with Cooldown"]]],["Day 5","Square side recurrence, 0/1 knapsack in one row",[[221,"Maximal Square"],[416,"Partition Equal Subset Sum"]]]],"design":"Collaborative editor such as Google Docs","topics":"operational transform versus CRDT, document log, snapshots, cursors, permissions","spec":"LCS diff, unified output, patch apply, conflict detection, round-trip test","build":"Line-level diff and patch tool","pass":"you cut a 2-D table to one row and explain the loop direction","ax":{"f":"Distil a big model's skill into your 8B.","s1":["Knowledge distillation","Soft targets, temperature and KL loss; sequence-level distillation."],"s2":["Rationale distillation","Teacher data for fault triage; training on rationales as well as answers."],"b":["Generate teacher data for the triage task","Distil into your 8B","Before and after eval; ship A-B9"],"r":["Hinton et al. 2015, Distilling the Knowledge in a Neural Network","Hsieh et al. 2023, Distilling Step-by-Step"],"q":["When does sequence-level distillation beat logit distillation?","How close did the student get to the teacher?"]},"bx":{"f":"Give the agent memory and test whole trajectories.","s1":["Memory","Short-term thread memory; long-term semantic, episodic and procedural memory; stores; forgetting."],"s2":["Trajectory evals","Tool-call accuracy; step efficiency; final-state checks; LangSmith evaluators."],"b":["Memory store on Postgres","Trajectory eval suite","Ship B-B9"],"r":["Packer et al. 2023, MemGPT","LangGraph memory docs","LangSmith evaluation docs"],"q":["What should the agent forget?","Which trajectory metric caught a bug the final answer missed?"]}},
+{"n":19,"theme":"Hard DP","a":["Quantisation: GPTQ, AWQ, FP8, GGUF","Quality vs size vs speed table"],"b":["Prompt injection, tool permissions, PII, OWASP LLM Top 10","Injection suite, PII redaction, role-based tool access"],"days":[["Day 1","Interval DP by last action, pattern matching with star",[[312,"Burst Balloons"],[10,"Regular Expression Matching"]]],["Day 2","Greedy versus DP wildcards, K transactions",[[44,"Wildcard Matching"],[188,"Best Time IV"]]],["Day 3","Weighted intervals with binary search, 2-D ordering",[[1235,"Maximum Profit in Job Scheduling"],[354,"Russian Doll Envelopes"]]],["Day 4","Merging equal ends, adding cut boundaries",[[664,"Strange Printer"],[1547,"Minimum Cost to Cut a Stick"]]],["Day 5","Bitmask states, BFS over node and mask",[[698,"Partition to K Equal Sum Subsets"],[847,"Shortest Path Visiting All Nodes"]]]],"design":"Video platform such as YouTube","topics":"resumable upload, transcoding pipeline, adaptive bitrate, CDN tiers, view counts","spec":"literals, dot, star, plus, groups; compile to an NFA and simulate it","build":"Small regex engine","pass":"you solve 5 of 10 without hints","ax":{"f":"Shrink the model and measure what it costs.","s1":["Weight quantisation","int8 and int4; per-channel and group scales; GPTQ and AWQ; FP8 formats E4M3 and E5M2."],"s2":["Local formats","GGUF and llama.cpp k-quants; measuring quality against size against speed."],"b":["Quantise the 8B with AWQ, GPTQ, FP8 and GGUF Q4_K_M","Run your domain eval on each","Quality, size and speed table"],"r":["Frantar et al. 2022, GPTQ","Lin et al. 2023, AWQ","Dettmers et al. 2022, LLM.int8()"],"q":["Why does AWQ protect salient channels?","Which format would you ship, and why?"]},"bx":{"f":"Secure the agent against injection and data leaks.","s1":["Threats","OWASP Top 10 for LLM Applications 2026 (released August 2026) and OWASP Top 10 for Agentic Applications; direct and indirect prompt injection; excessive agency."],"s2":["Defences","Least-privilege tools; role-based access; input and output filtering; PII redaction; approval for actions."],"b":["Injection suite of 50+ cases, including poisoned manual pages","PII redaction","Role-based tool access"],"r":["OWASP GenAI LLM Top 10 2026","OWASP Top 10 for Agentic Applications","Greshake et al. 2023, Not what you've signed up for (indirect prompt injection)"],"q":["What was the attack success rate before and after?","Which defence did the most work?"]}},
+{"n":20,"theme":"Segment trees, Fenwick trees","a":["Speculative decoding, draft models","Speculative decoding with measured gain","A-B10: compressed model with serving benchmark"],"b":["OpenTelemetry, Langfuse, cost tracking; streaming UIs","React UI with streaming, citations, approve button","B-B10: secure, observable copilot with UI"],"days":[["Day 1","Fenwick tree, coordinate compression",[[307,"Range Sum Query Mutable"],[315,"Count of Smaller Numbers After Self"]]],["Day 2","Counting inside merge sort, sweep line with heap",[[493,"Reverse Pairs"],[218,"The Skyline Problem"]]],["Day 3","Segment tree with lazy updates, range counts of prefix sums",[[699,"Falling Squares"],[327,"Count of Range Sum"]]],["Days 4–5","Capstone and load test",[]]],"design":"Metrics and alerting","topics":"pull versus push, high cardinality, downsampling, retention tiers, alert rules, SLOs","spec":"time-bucketed chunks, delta encoding, sum, average and p95 queries, alert with a hold time","build":"","pass":"you write a segment tree in 12 min","ax":{"f":"Speed up decoding without changing the output.","s1":["Speculative decoding","Draft then verify; acceptance rate; expected speed-up; the draft model must share the tokenizer."],"s2":["Variants","Medusa and EAGLE heads; self-speculation; when it does not pay off."],"b":["Pair the 8B with a small draft from the same family","Measure speed-up against acceptance rate","Serving benchmark; ship A-B10 and the month 5 capstone"],"r":["Leviathan et al. 2023, Fast Inference from Transformers via Speculative Decoding","Chen et al. 2023, Accelerating LLM Decoding with Speculative Sampling","Li et al. 2024, EAGLE"],"q":["Why is the output distribution unchanged?","At what acceptance rate does it stop paying off?"]},"bx":{"f":"Make the copilot observable and usable.","s1":["Observability","OpenTelemetry GenAI semantic conventions; spans for LLM and tool calls; Langfuse; cost per request and tenant."],"s2":["Streaming UI","Server-sent events; token streaming; rendering citations; approve button wired to the LangGraph interrupt."],"b":["React UI with streaming, citations and approval","End-to-end traces","Ship B-B10 and the month 5 capstone, FleetOps Copilot v2"],"r":["OpenTelemetry GenAI semantic conventions","Langfuse docs"],"q":["Can you trace one answer from click to tool call?","What is the cost per answer?"]},"mo":{"A":["Aligned, compressed 8B","DPO, distillation from a teacher, AWQ quantisation and speculative decoding","The quality vs cost table is published"],"B":["FleetOps Copilot v2","Multi-agent, with memory, security, tracing and a React UI","It passes the injection test suite"],"C":["Capstone 4: time-series metrics store","Ingest, downsampling, range queries, alerts","1M points loaded; p95 query time reported"]}},
+{"n":21,"theme":"Bits, maths, matrices","a":["vLLM: paged attention, continuous batching, prefix caching","Serve your model via vLLM OpenAI-compatible API"],"b":["LLM gateway: routing, fallback, rate limits","Go gateway routing to your model, Azure OpenAI fallback"],"days":[["Day 1","XOR cancelling, clearing the lowest set bit",[[136,"Single Number"],[191,"Number of 1 Bits"]]],["Day 2","DP on bits, sum and XOR formulas",[[338,"Counting Bits"],[268,"Missing Number"]]],["Day 3","Addition with bit operations, transpose and reverse",[[371,"Sum of Two Integers"],[48,"Rotate Image"]]],["Day 4","Boundary walking, first row and column as flags",[[54,"Spiral Matrix"],[73,"Set Matrix Zeroes"]]],["Day 5","Fast exponentiation, cycle detection on numbers",[[50,"Pow(x, n)"],[202,"Happy Number"]]]],"design":"Ad-click aggregation","topics":"stream processing, windows, late events, watermarks, deduplication, approximate counts","spec":"choose size and hash count from a target error, then compare predicted with measured","build":"Bloom filter and count-min sketch, with measured error rates","pass":"you handle 32-bit overflow correctly in Python","ax":{"f":"Serve your model like a production endpoint.","s1":["vLLM internals","PagedAttention; continuous batching; prefix caching."],"s2":["vLLM configuration","max-model-len, gpu-memory-utilization, tensor parallel, LoRA adapters, quantised weights, tool-call parser; OpenAI-compatible API."],"b":["Serve the AWQ 8B with vLLM","Configure tool calling","Smoke tests through the OpenAI client"],"r":["Kwon et al. 2023, Efficient Memory Management for LLM Serving with PagedAttention","vLLM documentation"],"q":["Why does paging raise the batch size you can fit?","When does prefix caching help FleetOps Copilot?"]},"bx":{"f":"Put a gateway in front of every model.","s1":["Gateway design","Routing; fallback; retries; per-tenant rate limits; caching; auth; metering."],"s2":["Go implementation","Reverse proxy; streaming passthrough; circuit breaker."],"b":["Go gateway to your vLLM, with Azure OpenAI fallback","Per-tenant limits and metrics"],"r":["LiteLLM proxy docs","Envoy AI Gateway docs"],"q":["What trips the circuit breaker?","How do you meter tokens on a stream?"]}},
+{"n":22,"theme":"Monotonic structures","a":["TTFT, inter-token latency, throughput, cost per 1M tokens; SGLang","Load benchmark: vLLM vs SGLang vs Azure OpenAI","A-B11: endpoint with latency and cost report"],"b":["Kubernetes, Terraform, Argo CD, GitOps","Full-stack deploy with Argo CD and CI eval gate","B-B11: one-command deploy with release gate"],"days":[["Day 1","Circular arrays, accumulated spans",[[503,"Next Greater Element II"],[901,"Online Stock Span"]]],["Day 2","Greedy digit removal, histogram per row",[[402,"Remove K Digits"],[85,"Maximal Rectangle"]]],["Day 3","Contribution of each minimum, deque over prefix sums",[[907,"Sum of Subarray Minimums"],[862,"Shortest Subarray with Sum at Least K"]]],["Day 4","DP with a sliding maximum, smallest unique sequence",[[1425,"Constrained Subsequence Sum"],[316,"Remove Duplicate Letters"]]],["Day 5","Scanning from the right, windowed DP",[[456,"132 Pattern"],[1696,"Jump Game VI"]]]],"design":"Stock exchange","topics":"sequencer, deterministic matching, event sourcing, hot standby, latency budget","spec":"limit and market orders, price-time priority, partial fills, cancel in O(log n), replay log","build":"Order-book matching engine","pass":"you pick stack or deque correctly on 8 of 10 unseen prompts","ax":{"f":"Benchmark serving and know the cost per token.","s1":["Serving metrics","Time to first token, inter-token latency, throughput, goodput under an SLO, cost per 1M tokens."],"s2":["Engines","SGLang and RadixAttention against vLLM; realistic load shapes."],"b":["Benchmark vLLM, SGLang and Azure OpenAI at 1, 8, 32 and 64 concurrent users","Latency and cost report; ship A-B11"],"r":["Zheng et al. 2023, SGLang","vLLM benchmarking docs"],"q":["Work out cost per 1M tokens from GPU price and throughput.","Which engine wins at high concurrency, and why?"]},"bx":{"f":"Deploy everything with one command.","s1":["Kubernetes","Deployments, Services, HPA, GPU node pools, secrets; Terraform."],"s2":["GitOps","Argo CD; Helm or Kustomize; promotion gated by evals."],"b":["One-command deploy through Argo CD","Release blocked if evals regress","Ship B-B11"],"r":["Argo CD docs","Kubernetes docs: scheduling GPUs"],"q":["How do you roll back a bad model?","Where do secrets live?"]}},
+{"n":23,"theme":"Parsing, strings","a":["ViT, CLIP, VLM adapters","VLM step for part photos and manual scans"],"b":["Load and failure testing","k6 load test, chaos cases, runbook"],"days":[["Day 1","Path stack, nested repeat counts",[[71,"Simplify Path"],[394,"Decode String"]]],["Day 2","Operator precedence, parentheses",[[227,"Basic Calculator II"],[772,"Basic Calculator III (P)"]]],["Day 3","Tokeniser, scopes, greedy line filling",[[736,"Parse Lisp Expression"],[68,"Text Justification"]]],["Day 4","Finite-state validation, KMP on a reversed string",[[65,"Valid Number"],[214,"Shortest Palindrome"]]],["Day 5","Binary search with rolling hash, nested counters",[[1044,"Longest Duplicate Substring"],[726,"Number of Atoms"]]]],"design":"LLM inference API with request batching","topics":"continuous batching, KV cache, token streaming, queue limits, GPU use, time to first token","spec":"lexer, recursive-descent parser, evaluator, closures, errors with line numbers","build":"Interpreter for a toy language with variables and functions","pass":"you write a precedence parser from memory","ax":{"f":"Add vision for part photos and scanned manuals.","s1":["Vision encoders","ViT patches; CLIP contrastive training."],"s2":["Vision-language models","LLaVA-style projector adapters; document understanding without OCR."],"b":["Open VLM step: photo or scan in, structured JSON out","Eval on 50 labelled images","Wire it as a tool"],"r":["Dosovitskiy et al. 2020, ViT","Radford et al. 2021, CLIP","Liu et al. 2023, Visual Instruction Tuning (LLaVA)"],"q":["Where does the VLM fail on scans?","When is plain OCR the better choice?"]},"bx":{"f":"Know how the system breaks before users find out.","s1":["Load testing","k6 scenarios; SLOs; latency percentiles."],"s2":["Failure testing","Killed pods; slow tools; 429s and timeouts from the LLM; runbooks."],"b":["k6 load test","5 chaos cases","Runbook"],"r":["k6 docs","Google SRE Book, Service Level Objectives"],"q":["What broke first under load?","What does the runbook say to do at 2 a.m.?"]}},
+{"n":24,"theme":"Mixed hard, timed","a":["Model cards, licences, safety evals, release","Publish model and card on Hugging Face Hub","A-B12: released model with reproducible recipe"],"b":["FDE delivery: discovery, scoping, ROI, handover","Discovery memo, ROI case, handover doc, 10-minute demo","B-B12: customer-ready delivery pack"],"days":[["Day 1","Decomposing messy cases, exploring an unknown grid",[[273,"Integer to English Words"],[489,"Robot Room Cleaner (P)"]]],["Day 2","Trie plus ranking, path trees",[[642,"Design Search Autocomplete System (P)"],[588,"Design In-Memory File System (P)"]]],["Day 3","Formula dependencies, probabilistic levels",[[631,"Design Excel Sum Formula (P)"],[1206,"Design Skiplist"]]],["Days 4–5","Capstone finish: load test and write-up",[]]],"design":"ChatGPT-style chat service","topics":"conversation store, context limits, moderation, model routing, usage metering, regional failover","spec":"batching window, streaming, per-tenant quotas, timeout and fallback, traces and dashboards","build":"","pass":"you defend batching size with your own numbers","ax":{"f":"Release the model properly.","s1":["Model cards and licences","Model cards; base-model and data licences; safety evals for refusal and toxicity."],"s2":["Reproducibility","Configs, seeds and data manifests; uploading to the Hugging Face Hub."],"b":["Model card with evals and limits","Publish on the Hugging Face Hub","Reproducible recipe; ship A-B12 and the month 6 capstone"],"r":["Mitchell et al. 2019, Model Cards for Model Reporting","Hugging Face model card guide"],"q":["Which licence terms bind your release?","Could a stranger reproduce your numbers from the card?"]},"bx":{"f":"Deliver like a forward-deployed engineer.","s1":["Discovery and scoping","Discovery interviews; scope; success metrics; ROI as hours saved × rate − cost."],"s2":["Handover","Runbook, docs, training; demo storytelling."],"b":["Discovery memo, ROI case, handover doc","10-minute demo","Joint final demo; ship B-B12 and the month 6 capstone"],"r":["Bryar and Carr, Working Backwards (PR/FAQ)"],"q":["What is the ROI, and which assumption drives it?","What would a customer ask in minute 3 of the demo?"]},"mo":{"A":["Own LLM in production","A vLLM endpoint, a VLM step and a model card on Hugging Face","It powers FleetOps Copilot"],"B":["Launch on your own LLM","Go gateway, Kubernetes, Argo CD, load tests and the FDE delivery pack","The joint final demo runs"],"C":["Quarterly capstone B: LLM serving gateway","Batching, streaming, per-tenant limits, prefix cache, fallback, tracing","Load test shows batching gain in throughput and its latency cost"]}},
+{"n":25,"theme":"Mixed revision at speed","a":["GRPO with verifiable rewards (DeepSeekMath)","GRPO on a 0.5–1.5B model, fault-class reward"],"b":["Fine-tuned embeddings, ColBERT, SPLADE","Fine-tune an embedding model; compare 3 retrievers"],"days":[["Day 1","String pointers with one allowed error",[[408,"Valid Word Abbreviation (P)"],[680,"Valid Palindrome II"]]],["Day 2","Parentheses repair, column order in trees",[[1249,"Minimum Remove to Make Valid Parentheses"],[314,"Vertical Order Traversal (P)"]]],["Day 3","Prefix sums for random choice, sparse data",[[528,"Random Pick with Weight"],[1570,"Dot Product of Two Sparse Vectors (P)"]]],["Day 4","Weighted depth, ancestor with parent links",[[339,"Nested List Weight Sum (P)"],[1650,"LCA III (P)"]]],["Day 5","Circular list edges, tree to list in place",[[708,"Insert into a Sorted Circular List (P)"],[426,"BST to Sorted Doubly Linked List (P)"]]]],"design":"Instagram with live comments","topics":"media upload, feed and story storage, live comment fan-out, counters at scale","spec":"map the repo in 10 min, write a failing test first, small prompts, review every diff","build":"With an AI assistant, fix a bug and add a feature in an unfamiliar repo in 60 min","pass":"you finish each day’s pair in 35 min total","ax":{"f":"Train reasoning with rewards you can check.","s1":["RL with verifiable rewards","GRPO objective, KL term and group size; DeepSeek-R1's recipe."],"s2":["Reward design","Rewards for fault class, RUL within tolerance and valid JSON; spotting reward hacking."],"b":["Build tasks from NASA C-MAPSS","GRPO on a 0.5–1.5B model with TRL","Reward and accuracy curves"],"r":["Shao et al. 2024, DeepSeekMath","DeepSeek-AI 2025, DeepSeek-R1","Hugging Face TRL GRPOTrainer docs"],"q":["What did the model learn to exploit first?","How did group size affect stability?"]},"bx":{"f":"Tune retrieval to your domain.","s1":["Fine-tuned embeddings","Contrastive loss; hard negatives; sentence-transformers."],"s2":["Other retrievers","ColBERT late interaction; SPLADE sparse retrieval."],"b":["Fine-tune an embedding model on your query and chunk pairs","Compare it with ColBERT and SPLADE"],"r":["Khattab and Zaharia 2020, ColBERT","Formal et al. 2021, SPLADE","sentence-transformers training docs"],"q":["Where did hard negatives come from?","Which retriever won, and at what index size?"]}},
+{"n":26,"theme":"State-space search, harder follow-ups","a":["Best-of-N, self-consistency, process reward models","Verifier-ranked best-of-N; accuracy vs samples","A-B13: reasoning model with test-time scaling report"],"b":["DSPy signatures and optimisers","DSPy-compiled RAG vs hand-written prompts","B-B13: optimised retrieval stack with eval table"],"days":[["Day 1","Index-safe replacement, BFS with an extra state",[[833,"Find and Replace in String"],[1293,"Shortest Path with Obstacles Elimination"]]],["Day 2","BFS over position and speed, minimise the largest part",[[818,"Race Car"],[410,"Split Array Largest Sum"]]],["Day 3","Time-based state, versioned values",[[359,"Logger Rate Limiter (P)"],[1146,"Snapshot Array"]]],["Day 4","Compressed iteration, small candidate sets",[[900,"RLE Iterator"],[1007,"Minimum Domino Rotations"]]],["Day 5","Point counting, row DP with left and right passes",[[2013,"Detect Squares"],[1937,"Maximum Number of Points with Cost"]]]],"design":"Maps and nearby search","topics":"geohash and quadtree, map tiles, routing graph partitions, location updates","spec":"call graph, one-page explanation, profile, one fix, before and after timings","build":"Read a 2,000-line open-source module, explain it, then speed up one hot path","pass":"you handle two follow-ups per problem without restarting","ax":{"f":"Buy accuracy with test-time compute.","s1":["Sampling more","Best-of-N; self-consistency and majority vote."],"s2":["Verifiers","Outcome versus process reward models."],"b":["Verifier-ranked best-of-N","Accuracy against N curve","Ship A-B13"],"r":["Wang et al. 2022, Self-Consistency","Lightman et al. 2023, Let's Verify Step by Step","Snell et al. 2024, Scaling LLM Test-Time Compute Optimally"],"q":["Where does your curve flatten?","When does a verifier beat majority vote?"]},"bx":{"f":"Optimise prompts with data, not by hand.","s1":["DSPy basics","Signatures, modules, metrics."],"s2":["Optimisers","BootstrapFewShot and MIPROv2; overfitting to the dev set."],"b":["DSPy RAG pipeline","Compiled against hand-written prompts","Eval table; ship B-B13"],"r":["Khattab et al. 2023, DSPy","DSPy docs"],"q":["Did the gain hold on the held-out set?","What did the optimiser change?"]}},
+{"n":27,"theme":"Counting contributions, ranking","a":["Mixture of Experts: routing, load balancing (Switch Transformer)","MoE layer in your GPT; dense vs MoE"],"b":["Tree search over tool calls (LATS), verifiers, reflection","Tree-search maintenance planner"],"days":[["Day 1","Sum of maxima minus minima, grouping by user",[[2104,"Sum of Subarray Ranges"],[1152,"Analyze User Website Visit Pattern (P)"]]],["Day 2","Custom sort keys, prefix suggestions",[[937,"Reorder Data in Log Files"],[1268,"Search Suggestions System"]]],["Day 3","Nearest markers with prefix counts, prefix sums of prefix sums",[[2055,"Plates Between Candles"],[2281,"Sum of Total Strength of Wizards"]]],["Day 4","Contribution of each character, partition DP",[[828,"Count Unique Characters of All Substrings"],[1335,"Minimum Difficulty of a Job Schedule"]]],["Day 5","Ranking with ties, tracking last valid positions",[[692,"Top K Frequent Words"],[2444,"Count Subarrays With Fixed Bounds"]]]],"design":"E-commerce inventory and checkout","topics":"inventory reservation, cart, order state machine, search index, flash-sale load","spec":"locker sizes, assignment strategy, pickup codes, expiry; unit tests for each rule","build":"Parcel-locker object design with tests","pass":"you explain the contribution technique on a new example","ax":{"f":"Understand mixture of experts by building one.","s1":["Routing","Top-k routing; load-balancing loss; capacity factor."],"s2":["Scaling MoE","Expert parallelism; Mixtral's design."],"b":["MoE layer with 8 experts, top-2, in your GPT","Dense against MoE at equal active parameters","Expert-load plot"],"r":["Fedus et al. 2021, Switch Transformers","Jiang et al. 2024, Mixtral of Experts","Shazeer et al. 2017, Outrageously Large Neural Networks"],"q":["What happens without the balancing loss?","Why does MoE cost more memory than compute?"]},"bx":{"f":"Plan with search instead of one greedy pass.","s1":["Tree search","Searching over tool calls; MCTS basics; value from an LLM or a verifier."],"s2":["Control","Reflection; backtracking; cost limits."],"b":["Tree-search maintenance planner","Plan quality against search budget"],"r":["Zhou et al. 2023, Language Agent Tree Search (LATS)","Yao et al. 2023, Tree of Thoughts"],"q":["How much better than greedy, and at what cost?","What is your value function?"]}},
+{"n":28,"theme":"Staged specifications","a":["RoPE scaling (NTK, YaRN), sliding-window attention","4x context extension; needle-in-a-haystack test","A-B14: MoE and long-context variants with eval table"],"b":["Simulators, tau-bench, pass^k","Simulated fleet: engines, parts, technician shifts","B-B14: planner measured in its own environment"],"days":[["Day 1","Path maps, range queries by time unit",[[1166,"Design File System (P)"],[635,"Design Log Storage System (P)"]]],["Day 2","Validation first, counts in tries",[[2043,"Simple Bank System"],[1804,"Implement Trie II (P)"]]],["Day 3","History pointers, two stacks around a cursor",[[1472,"Design Browser History"],[2296,"Design a Text Editor"]]],["Days 4–5","Capstone, two staged specs each day",[]]],"design":"GPU batch-inference queue","topics":"priority queues, GPU bin-packing, preemption, checkpointing, cost per job","spec":"read only the current stage, write tests, refactor for 5 min before the next stage","build":"","pass":"new stages add code instead of rewriting it","ax":{"f":"Extend context length and test it honestly.","s1":["RoPE scaling","Position interpolation; NTK-aware scaling; YaRN."],"s2":["Long-context tests","Sliding-window attention; needle-in-a-haystack; RULER."],"b":["Extend context 4×","Needle-in-a-haystack and a RULER subset","Ship A-B14 and the month 7 capstone"],"r":["Chen et al. 2023, Extending Context Window via Positional Interpolation","Peng et al. 2023, YaRN","Hsieh et al. 2024, RULER"],"q":["Why does passing needle-in-a-haystack not prove long-context skill?","What did 4× context cost in speed?"]},"bx":{"f":"Give the agent its own environment and benchmark.","s1":["Simulators","State, actions, transitions, rewards; a fleet of engines that degrade, parts stock, technician shifts."],"s2":["Reliability metrics","τ-bench and pass^k, which counts a task only if every one of k trials passes; the current release is τ³-bench in the tau2-bench repository."],"b":["Fleet simulator with a gym-style API","Measure the planner's pass^k","Ship B-B14 and the month 7 capstone"],"r":["Yao et al. 2024, τ-bench","sierra-research/tau2-bench repository (τ³-bench)"],"q":["Why pass^k and not pass@k for an agent that acts?","What does a fixed-interval baseline score?"]},"mo":{"A":["Reasoning-tuned small model","GRPO with verifiable rewards and best-of-N with a verifier, plus MoE and long-context variants","The test-time scaling and variant eval tables are done"],"B":["Planning agent with its own benchmark","Optimised retrieval and a tree-search planner in your fleet simulator","pass^k is measured against a fixed-interval baseline"],"C":["Capstone 5: staged-spec set","Four new multi-part specs written by an AI, solved without it, 90 min each","At least 3 of 4 fully pass in 90 min"]}},
+{"n":29,"theme":"Stateful services","a":["Logit lens, activation patching (TransformerLens)","Find which layers decide the fault class"],"b":["Rejection-sampling fine-tuning, GRPO on tool use","Tool-use policy trained on simulator trajectories"],"days":[["Day 1","Difference arrays, double booking",[[1094,"Car Pooling"],[731,"My Calendar II"]]],["Day 2","Ordered event counts, token expiry",[[732,"My Calendar III"],[1797,"Design Authentication Manager"]]],["Day 3","Heaps with lazy deletion, bucketed counts",[[2034,"Stock Price Fluctuation"],[1348,"Tweet Counts Per Frequency"]]],["Day 4","Multi-rule validation, settling debts with backtracking",[[1169,"Invalid Transactions"],[465,"Optimal Account Balancing (P)"]]],["Day 5","Time-window alerts, ranked items by group",[[1604,"Alert Using Same Key-Card"],[2353,"Design a Food Rating System"]]]],"design":"Hotel reservations, then ride-hailing","topics":"availability by date range, overbooking, driver matching, surge pricing, idempotent retries","spec":"request hash, stored response, duplicate handling, retry with backoff, crash between steps","build":"Payments API with idempotency keys and retries","pass":"a repeated request never charges twice","ax":{"f":"Find where the model decides the fault class.","s1":["Reading the residual stream","Logit lens and tuned lens."],"s2":["Causal methods","Activation patching and causal tracing with TransformerLens."],"b":["Logit lens across layers on FaultReasoner","Patch activations between two fault classes","Map the deciding layers"],"r":["nostalgebraist 2020, interpreting GPT: the logit lens","Meng et al. 2022, Locating and Editing Factual Associations (ROME)","TransformerLens docs"],"q":["Why is patching stronger evidence than the logit lens?","Which layers mattered most?"]},"bx":{"f":"Train the agent's tool use from its own experience.","s1":["Rejection-sampling fine-tuning","Keep only successful simulator trajectories and fine-tune on them."],"s2":["RL on tool use","GRPO with the simulator's reward."],"b":["Collect and filter trajectories","Fine-tune the tool-use policy","Compare with the prompted agent"],"r":["Zelikman et al. 2022, STaR","Hugging Face TRL GRPOTrainer docs"],"q":["Did the policy overfit the simulator?","How did pass^k change?"]}},
+{"n":30,"theme":"Low-level fundamentals","a":["Sparse autoencoders, superposition","SAE on the residual stream; label top features","A-B15: interpretability report on FaultReasoner"],"b":["SHACL, OWL reasoners, temporal KGs, KG embeddings","SHACL rules on schedules; part-failure link prediction","B-B15: RL-tuned agent with ontology-validated plans"],"days":[["Day 1","Overflow limits, careful input parsing",[[8,"String to Integer"],[7,"Reverse Integer"]]],["Day 2","Staircase search, linking levels in O(1) space",[[240,"Search a 2D Matrix II"],[117,"Populating Next Right Pointers II"]]],["Day 3","Merge sort on lists, in-place state encoding",[[148,"Sort List"],[289,"Game of Life"]]],["Day 4","Linked buckets of counts, ring buffer",[[432,"All O(1) Data Structure"],[622,"Design Circular Queue"]]],["Day 5","Hash map from arrays, bit reversal by masks",[[706,"Design HashMap"],[190,"Reverse Bits"]]]],"design":"Distributed file system","topics":"chunk servers, metadata master, leases, append semantics, erasure coding; virtual memory, page cache, CPU caches","spec":"free list, alignment, double-free check, fragmentation report, thread-safe version","build":"Fixed-size memory-pool allocator","pass":"you explain stack, heap, paging and cache lines simply","ax":{"f":"Explain decisions with sparse autoencoder features.","s1":["Superposition","Why one neuron carries many features."],"s2":["Sparse autoencoders","L1 and TopK training; dead latents; labelling features."],"b":["SAE on the residual stream","Label the top 20 features","Interpretability report; ship A-B15"],"r":["Elhage et al. 2022, Toy Models of Superposition","Bricken et al. 2023, Towards Monosemanticity","Gao et al. 2024, Scaling and Evaluating Sparse Autoencoders"],"q":["How do you check that a label is right?","What share of latents died, and what did you do?"]},"bx":{"f":"Guarantee plans are valid before a human sees them.","s1":["Validation","SHACL shapes; OWL reasoners; temporal knowledge graphs."],"s2":["Graph learning","Knowledge-graph embeddings (TransE, RotatE) with PyKEEN; link prediction."],"b":["SHACL rules on schedules","Part-failure link prediction","Ship B-B15"],"r":["W3C SHACL specification","Bordes et al. 2013, TransE","PyKEEN docs"],"q":["Which rule rejects the most plans?","Is link prediction better than a frequency baseline?"]}},
+{"n":31,"theme":"Full loops","a":["Triton fused ops, FlashAttention forward","Fused RMSNorm and softmax kernels, benchmarked"],"b":["MCP OAuth, sampling, elicitation; A2A; sandboxed code","Sandboxed analysis agent; OAuth on MCP servers"],"days":[["Day 1","Full loop 1 under interview conditions",[]],["Day 2","Review recordings; fix the two worst habits",[]],["Day 3","5 unseen mediums, 25 min each",[]],["Day 4","Full loop 2",[]],["Day 5","5 unseen hards, 40 min each; this day runs long, so use Day 7 if needed",[]]],"design":"Two unseen prompts, 45 min each","topics":"one storage-heavy prompt and one real-time prompt","spec":"","build":"","pass":"you pass 3 of 4 coding rounds and both design rounds","ax":{"f":"Write GPU kernels for the hot paths.","s1":["GPU and Triton basics","Memory hierarchy; Triton blocks and masks."],"s2":["Fused kernels","Fused softmax, RMSNorm and the FlashAttention forward pass."],"b":["Fused RMSNorm and softmax kernels in Triton","Benchmark against PyTorch and torch.compile"],"r":["Triton tutorials: fused softmax, layer norm, fused attention","Tillet et al. 2019, Triton"],"q":["Why does fusing help a memory-bound op?","What limited your kernel's bandwidth?"]},"bx":{"f":"Lock down tools, agents and code execution.","s1":["MCP 2026-07-28 auth and interaction","OAuth for MCP servers, with client ID metadata documents replacing dynamic client registration; multi round-trip requests replacing server-initiated elicitation. Sampling, roots and logging are deprecated, so do not build on them."],"s2":["Agent-to-agent and sandboxes","The A2A protocol; sandboxed code in containers or gVisor."],"b":["OAuth on your MCP servers","Sandboxed analysis agent that runs generated code","A2A call between two agents"],"r":["MCP specification 2026-07-28: authorization and multi round-trip requests","A2A protocol specification","gVisor docs"],"q":["What can sandboxed code still reach?","Which deprecated MCP feature did your code use, and what replaces it?"]},"mocks":"Two full loops, each with 2 coding, 1 design and 1 behavioural round","solve":"10 unseen problems picked at random, 5 medium and 5 hard"},
+{"n":32,"theme":"Taper and ship","a":["Loss spikes, QK-norm, z-loss, muP; bootstrap CIs, contamination","Reproduce one paper figure; CIs on all evals","A-B16: kernel benchmark and paper reproduction"],"b":["Automated attacks, guardrail models, agent sandboxing","Attack generator, guardrail, red-team report","B-B16: secured planner with red-team report"],"days":[["Days 1–3","Two unseen mediums a day, then the review queue",[]],["Day 4","Rewrite all nine templates from memory",[]],["Day 5","Practise a 5-min and a 45-min walkthrough of your best capstone",[]]],"design":"Redo your three weakest from memory","topics":"one-page cheat sheet of numbers, patterns and trade-offs in your own words","spec":"one-command setup, CI, dashboards, design doc, benchmark table","build":"","pass":"gate 4 is met. Rest on Day 7","ax":{"f":"Stabilise training and report results with real error bars.","s1":["Stability","Loss spikes; QK-norm; z-loss; µP for transferring hyperparameters."],"s2":["Statistics","Bootstrap confidence intervals; contamination checks."],"b":["Reproduce one figure from a paper","Add 95% bootstrap CIs to every eval","Ship A-B16, the month 8 capstone and the FaultReasoner report"],"r":["Wortsman et al. 2023, Small-scale proxies for large-scale Transformer training instabilities","Yang et al. 2022, Tensor Programs V (µP)","Chowdhery et al. 2022, PaLM (z-loss)"],"q":["Which instability did QK-norm fix in your run?","Do your CIs overlap with the baseline's?"]},"bx":{"f":"Attack your own agent before anyone else does.","s1":["Automated attacks","garak and PyRIT; attack generators."],"s2":["Guardrails","Guardrail models such as Llama Guard; sandboxing the agent."],"b":["Attack generator against MaintPlanner","Guardrail in front of tools","Red-team report; ship B-B16, the month 8 capstone and MaintPlanner v1"],"r":["Perez et al. 2022, Red Teaming Language Models with Language Models","Inan et al. 2023, Llama Guard","garak docs"],"q":["Which critical finding is still open?","What did the guardrail block wrongly?"]},"mo":{"A":["FaultReasoner v1","Interpretability report, Triton kernels and one paper reproduction","The technical report is published"],"B":["MaintPlanner v1","RL-tuned tool use, ontology-validated plans and secured MCP","The red-team report shows no open critical findings"],"C":["Quarterly capstone C: public release","Harden quarterly capstone A or B: deploy on Kubernetes with CI, dashboards, design doc","A stranger can run it in 10 min; you can defend every trade-off for 45 min"]},"solve":"6 unseen mediums, then only the review queue"}
+]</script>
+<script>
+{
+const $=i=>document.getElementById(i),W=JSON.parse($('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TN={A:'Own LLM',B:'Agentic AI',C:'SDE interview'},GOAL={A:6,B:6,C:18},STEP=[2,7,21,60];
+const GATE={8:'7 of 10 unseen mediums within 30 min. Clear estimates and API in 15 min.',16:'8 of 10 unseen mediums within 25 min. Full design in 45 min with one deep dive.',24:'8 of 10 unseen mediums within 20 min, 4 of 10 hards within 40 min. Design handles failure, scale and cost.',32:'Pass 3 of 4 mock coding rounds and 3 of 4 mock design rounds.'};
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>iso(new Date());
+const plus=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
+const nice=s=>{const[y,m,d]=String(s).split('-').map(Number);return y&&m&&d?new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):''};
+const hm=m=>(Math.round(m/6)/10)+' h';
+// Task ids are stored with saved ticks: never rename them.
+function tasks(w){const n=w.n,o=[],add=(t,k,b,s,day)=>o.push({id:`w${n}-${t.toLowerCase()}-${k}`,t,b,s,day});
+ for(const t of['A','B']){const x=w[t.toLowerCase()],X=w[t.toLowerCase()+'x'],d=t=='A'?[1,3]:[2,4];
+  add(t,'study',`Session 1 · Day ${d[0]}: ${X.s1[0]}`,X.s1[1]);add(t,'s2',`Session 2 · Day ${d[1]}: ${X.s2[0]}`,X.s2[1]);
+  add(t,'build','Build · Day 6: '+x[1],X.b.map((s,i)=>(i+1)+'. '+s).join('\n'));
+  if(x[2])add(t,'bi','Biweekly capstone '+x[2]);if(w.mo){const m=w.mo[t];add(t,'mo','Monthly capstone: '+m[0],m[1]+'. Done when: '+m[2]+'.')}}
+ if(n==24)add('B','joint','Joint final demo: FleetOps Copilot','Answers “why did tool 14 alarm overnight?”: pulls ClickHouse telemetry, walks the Neo4j ontology, cites the manuals, drafts a work order for approval. Runs on your Track A model.');
+ if(n==32){add('A','joint','Joint capstone: FaultReasoner','Beats its SFT baseline and a prompted API model on held-out engines, with 95% bootstrap CIs, and is served through vLLM as an MCP tool.');add('B','joint','Joint capstone: MaintPlanner','Beats a fixed-interval baseline on downtime and cost, reaches your pass^k target, has no open critical red-team findings.')}
+ w.days.forEach(([d,topic,ps],i)=>{if(ps.length)ps.forEach(([id,nm])=>o.push({id:'p'+id,p:id,nm,t:'C',b:id+' '+nm,day:i}));else add('C','d'+(i+1),topic,'',i)});
+ if(w.build)add('C','build','Build: '+w.build,w.spec);
+ add('C','design','System design: '+w.design,w.topics);
+ if(w.mocks)add('C','mocks','Mocks: '+w.mocks);
+ if(w.mo){const m=w.mo.C;add('C','mo',m[0],m[1]+'. Spec: '+w.spec+'. Done when: '+m[2]+'.')}
+ add('C','drill','Weekly drills',"Templates from memory, pattern flash, beat the model"+(n>8?', bug hunt':''));
+ if(n<=24&&n%2==0)add('C','star','Write one STAR work story');
+ add('C','pass','Pass test',w.pass);
+ if(n==10||n==22||n==30)add('C','early','Start quarterly capstone '+{10:'A',22:'B',30:'C'}[n]+' early','Due week '+(n+2)+'.');
+ if(GATE[n])add('C','gate','Gate '+n/8,GATE[n]);
+ return o}
+const T=W.map(tasks),PW={};W.forEach(w=>w.days.forEach(d=>d[2].forEach(p=>PW[p[0]]={w:w.n,nm:p[1]})));
+let S={ticks:{},solves:{},logs:{},meta:{}},live=true,view='week',sel=0,edit=null;
+const now=()=>{const n=S.meta.now?.week;return n>=1&&n<=32?n:1};
+const isOn=k=>k.p?!!S.solves[k.id]:!!S.ticks[k.id];
+const pct=(n,t)=>{const l=T[n-1].filter(k=>!t||k.t==t);return Math.round(100*l.filter(isOn).length/l.length)};
+const logs=()=>Object.entries(S.logs).map(([id,v])=>({id,...v})).sort((a,b)=>(b.d||'').localeCompare(a.d||'')||(b.at||0)-(a.at||0));
+const mins=(w,t)=>logs().filter(l=>l.w==w&&(!t||l.t==t)).reduce((s,l)=>s+(+l.m||0),0);
+const due=()=>Object.entries(S.solves).filter(([,s])=>s.due&&s.due<=today()).sort((a,b)=>a[1].due.localeCompare(b[1].due));
+const dis=()=>live?'':' disabled';
+
+let tt;function toast(m,undo){const e=$('toast');e.firstElementChild.textContent=m;const b=e.lastElementChild;b.hidden=!undo;b.onclick=()=>{e.hidden=true;undo&&undo()};e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,7000)}
+const K='rt32-data',CK='rt32-sync';let M={},sb=null,user=null,busy=false,pt;
+const st=m=>$('status').textContent=m;
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(K)||'null');if(j){for(const c in S)S[c]=j.S?.[c]||{};M=j.M||{}}}catch{}}
+function saveLocal(){try{localStorage.setItem(K,JSON.stringify({S,M}));return true}catch{toast('This browser blocked saving. Download a backup.');return false}}
+function apply(p,data,t){const[c,id]=p.split('/');if(!S[c]||!id)return;if(data===null||data===undefined)delete S[c][id];else S[c][id]=data;M[p]={t,del:data==null}}
+function put(path,data){apply(path,data===null?null:JSON.parse(JSON.stringify(data)),Date.now());const ok=saveLocal();render();if(sb&&user){clearTimeout(pt);pt=setTimeout(sync,1000)}return Promise.resolve(ok)}
+const cfg=()=>{try{return JSON.parse(localStorage.getItem(CK)||'{}')}catch{return{}}};
+const rowOf=p=>{const[c,id]=p.split('/');return{user_id:user.id,path:p,data:M[p].del?null:S[c]?.[id]??null,deleted:!!M[p].del,t:M[p].t}};
+async function sync(){if(!sb||!user||busy)return;busy=true;st('Syncing');
+ try{const rem={};for(let f=0;;f+=1000){const{data,error}=await sb.from('tracker_docs').select('path,data,deleted,t').range(f,f+999);if(error)throw error;data.forEach(x=>rem[x.path]=x);if(data.length<1000)break}
+  for(const p in rem){const x=rem[p],l=M[p];if(!l||+x.t>l.t)apply(p,x.deleted?null:x.data,+x.t)}
+  const up=Object.keys(M).filter(p=>!rem[p]||M[p].t>+rem[p].t).map(rowOf);
+  for(let i=0;i<up.length;i+=500){const{error}=await sb.from('tracker_docs').upsert(up.slice(i,i+500),{onConflict:'user_id,path'});if(error)throw error}
+  saveLocal();render();st('Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}
+ catch(e){st('Sync failed. Saved in this browser.');$('sy-state')&&($('sy-state').textContent='Last sync failed: '+(e?.message||e))}
+ busy=false;rSync()}
+function lib(){return window.supabase?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';s.onload=ok;s.onerror=()=>no(new Error('Could not load the Supabase library'));document.head.append(s)})}
+async function connect(){const c=cfg();if(!c.url||!c.key){sb=null;user=null;st('Saved in this browser');rSync();return}
+ try{await lib();sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,detectSessionInUrl:true,storageKey:'rt32-auth'}});
+  const{data}=await sb.auth.getSession();user=data.session?.user||null;
+  sb.auth.onAuthStateChange((e,s)=>{const was=user?.id;user=s?.user||null;if(user&&user.id!==was)sync();rSync()});
+  if(user)sync();else st('Saved in this browser. Log in to sync.')}catch(e){st('Saved in this browser. Sync unavailable.')}
+ rSync()}
+function rSync(){if(view!='sync')return;const c=cfg(),n=Object.values(S).reduce((a,o)=>a+Object.keys(o).length,0);
+ $('bk-info').textContent=n+' saved items in this browser.';$('sy-here').textContent=location.origin+location.pathname;
+ $('sy-state').textContent=!c.url?'Not connected. Progress stays in this browser.':user?'Logged in as '+(user.email||'you')+'. '+$('status').textContent+'.':'Sync settings saved. Open the login link from your email on this device.';
+ $('sy-now').disabled=!(sb&&user);$('sy-out').disabled=!(sb&&user);$('sy-forget').disabled=!c.url;
+ if(document.activeElement?.closest('#sy-form')==null){$('sy-url').value=c.url||'';$('sy-key').value=c.key||'';$('sy-mail').value=c.mail||''}}
+function toggle(id){const k=T.flat().find(x=>x.id==id);if(!k)return;
+ if(k.p){const old=S.solves[id];
+  if(old){put('solves/'+id,null);if((old.hist||[]).length)toast('Removed '+k.b+' and its review history',()=>put('solves/'+id,JSON.parse(JSON.stringify(old))))}
+  else{put('solves/'+id,{at:today(),stage:0,due:plus(today(),2),hist:[]});toast('Solved. First re-solve due in 2 days.',()=>put('solves/'+id,null))}
+ }else put('ticks/'+id,S.ticks[id]?null:{at:today()})}
+function grade(id,ok){const s=S.solves[id];if(!s)return;const old=JSON.parse(JSON.stringify(s)),n={...old,hist:[...(old.hist||[]),{d:today(),ok}]};
+ if(ok){n.stage=(old.stage||0)+1;n.due=n.stage>3?null:plus(today(),STEP[n.stage]-STEP[n.stage-1])}else{n.stage=0;n.due=plus(today(),2)}
+ put('solves/'+id,n);toast(ok?(n.due?'Passed. Next on '+nice(n.due):'Passed all four re-solves'):'Restarted. Due again in 2 days.',()=>put('solves/'+id,old))}
+
+const lc=(id,nm)=>`<a href="https://leetcode.com/problemset/?search=${id}" target="_blank" rel="noopener">Open</a>`;
+const tk=k=>`<label class="tk${isOn(k)?' on':''}"><input type="checkbox" id="${k.id}" data-k="${k.id}"${isOn(k)?' checked':''}${dis()}><span><b>${esc(k.b)}</b>${k.p?' '+lc(k.p):''}${k.s?`<span class="dim">${esc(k.s)}</span>`:''}</span></label>`;
+function hrs(w){return['A','B','C'].map(t=>{const m=mins(w,t);return`<div class="hrs ${t}"><span>${TN[t]}</span><i><u style="width:${Math.min(100,m/GOAL[t]/.6)}%"></u></i><span>${hm(m)} / ${GOAL[t]}</span></div>`}).join('')}
+function rWeek(){const c=now(),n=sel||c,w=W[n-1];
+ $('map').innerHTML=W.map(x=>`<button id="m${x.n}" data-go="${x.n}" aria-pressed="${x.n==n}" class="${x.n==c?'now':''}" aria-label="Week ${x.n}, ${pct(x.n)}% done${x.n==c?', current week':''}">${x.n}${['A','B','C'].map(t=>`<i class="${t}"><u style="width:${pct(x.n,t)}%"></u></i>`).join('')}</button>`).join('');
+ $('nowTxt').textContent='Current week: '+c;
+ const all=T.flat(),f=[[Math.round(100*all.filter(isOn).length/all.length)+'%','of the roadmap done'],[Object.keys(S.solves).length+' / '+Object.keys(PW).length,'listed problems solved'],[due().length,'re-solves due'],[hm(mins(c)),'logged in week '+c+', of 30 h']];
+ $('figs').innerHTML=f.map(x=>`<div><b>${x[0]}</b><span class="s">${x[1]}</span></div>`).join('');
+ const col=t=>{const l=T[n-1].filter(k=>k.t==t);let h=`<div class="${t}"><div class="th"><h3>${t}: ${TN[t]}</h3><span>${l.filter(isOn).length}/${l.length}</span></div>`;
+  if(t=='C'){w.days.forEach(([d,topic,ps],i)=>{const g=l.filter(k=>k.day===i);h+=`<p class="day">${d}${ps.length?` <span>${esc(topic)}</span>`:''}</p>`+g.map(tk).join('')});h+='<p class="day">Any day this week</p>';h+=l.filter(k=>k.day===undefined).map(tk).join('')}else{const X=w[t.toLowerCase()+'x'];h+=`<p class="fo"><b>${esc(w[t.toLowerCase()][0])}</b><br><span class="dim">${esc(X.f)}</span></p>`+l.map(tk).join('')+`<details class="more"><summary>Read and check yourself</summary><ul>${X.r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="s"><b>Check yourself</b></p><ul>${X.q.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`}return h+'</div>'};
+ $('wk').innerHTML=`<div class="row sp"><div><h2>Week ${n}</h2><span class="dim">${esc(w.theme)} · ${pct(n)}% done</span></div><div class="row"><button class="btn" id="prev" data-go="${n-1}"${n<2?' disabled':''}>Previous</button><button class="btn" id="next" data-go="${n+1}"${n>31?' disabled':''}>Next</button>${n==c?'':`<button class="btn go" id="setnow"${dis()}>Make current week</button>`}</div></div><div id="board">${['A','B','C'].map(col).join('')}</div><div class="row sp" style="margin-top:32px"><h3>Hours in week ${n}</h3><button class="btn" id="golog">Log a session</button></div>${hrs(n)}`}
+function rAll(){const q=$('q').value.trim().toLowerCase(),open=new Set([...document.querySelectorAll('#all details[open]')].map(d=>d.id));
+ const L=W.filter(w=>!q||('week '+w.n+' '+T[w.n-1].map(k=>k.b+' '+(k.s||'')).join(' ')+' '+w.theme+' '+w.days.map(d=>d[1]).join(' ')+' '+[w.ax,w.bx].map(X=>[X.f,...X.r,...X.q].join(' ')).join(' ')).toLowerCase().includes(q));
+ const li=k=>`<li>${isOn(k)?'Done: ':''}${esc(k.b)}${k.s?`<br><span class="dim s">${esc(k.s)}</span>`:''}</li>`;
+ $('all').innerHTML=L.map(w=>`<details id="r${w.n}"${open.has('r'+w.n)||(q&&L.length<4)?' open':''}><summary><b>Week ${w.n}</b><span>${esc(w.theme)}</span><span class="dim">${pct(w.n)}%</span></summary><div class="cols">${['A','B','C'].map(t=>`<div class="${t}"><h4>${t}: ${TN[t]}</h4><ul>${t=='C'?w.days.filter(d=>d[2].length).map(d=>`<li>${d[0]}: ${esc(d[1])}<br><span class="s dim">${d[2].map(p=>esc(p[0]+' '+p[1])).join('; ')}</span></li>`).join('')+T[w.n-1].filter(k=>k.t=='C'&&!k.p).map(li).join(''):`<li><b>Focus:</b> ${esc(w[t.toLowerCase()+'x'].f)}</li>`+T[w.n-1].filter(k=>k.t==t).map(li).join('')+`<li><b>Read:</b> ${w[t.toLowerCase()+'x'].r.map(esc).join('; ')}</li>`}</ul></div>`).join('')}</div><p><button class="btn" data-go="${w.n}">Open week ${w.n}</button></p></details>`).join('')||'<p>No week matches that search.</p>'}
+function rRev(){const d=due(),all=Object.entries(S.solves),up=all.filter(([,s])=>s.due&&s.due>today()).sort((a,b)=>a[1].due.localeCompare(b[1].due)),fin=all.filter(([,s])=>!s.due).length;
+ const nm=id=>{const n=id.slice(1);return n+' '+(PW[n]?.nm||'')};
+ const r=([id,s],act)=>`<div class="rv"><div><b>${esc(nm(id))}</b> ${lc(esc(id.slice(1)))}<br><span class="s dim">Re-solve ${(+s.stage||0)+1} of 4 · due ${esc(nice(s.due))}${s.due<today()?' · overdue':''}</span></div>${act?`<div class="row"><button class="btn go" id="ok-${esc(id)}" data-ok="${esc(id)}"${dis()}>Solved again</button><button class="btn" id="no-${esc(id)}" data-no="${esc(id)}"${dis()}>Failed</button></div>`:''}</div>`;
+ $('rev').innerHTML=`<h2>${d.length?d.length+(d.length>1?' problems':' problem')+' to re-solve':'Nothing due today'}</h2><p class="dim" style="margin-top:8px">Re-solve from a blank file after 2, 7, 21 and 60 days. A fail restarts at day 2.</p>${d.length>15?'<div class="warn">Over 15 due. Stop new problems until this clears.</div>':''}${d.map(x=>r(x,1)).join('')}${all.length?'':'<p>Tick a LeetCode problem in the Week view and it joins this queue.</p>'}${up.length?`<h3 style="margin-top:32px">Coming up</h3>${up.slice(0,40).map(x=>r(x)).join('')}${up.length>40?`<p>${up.length-40} more later.</p>`:''}`:''}${fin?`<p style="margin-top:20px">${fin} passed all four re-solves.</p>`:''}`;
+}
+function rLog(){const L=logs(),f=$('l-t').value,q=$('l-q').value.trim().toLowerCase(),X=L.filter(l=>(!f||l.t==f||l.k==f)&&(!q||(l.n||'').toLowerCase().includes(q)));
+ const ws=[...new Set(L.filter(l=>+l.m).map(l=>+l.w))].sort((a,b)=>b-a);
+ $('hours').innerHTML=ws.length?`<h2 style="margin-bottom:12px">Hours by week, 30 h target</h2>`+ws.map(w=>{const tot=mins(w),sc=Math.max(1800,tot);return`<div class="hrs"><span>Week ${w}</span><i>${['A','B','C'].map(t=>`<u class="${t}" style="width:${100*mins(w,t)/sc}%"></u>`).join('')}</i><span>${hm(tot)}</span></div>`}).join(''):'';
+ let last='';$('logs').innerHTML=X.slice(0,300).map(l=>{let h='';if(l.d!=last){last=l.d;h=`<div class="dy"><span>${esc(nice(l.d))}</span><span>${hm(X.filter(x=>x.d==l.d).reduce((s,x)=>s+(+x.m||0),0))}</span></div>`}
+  return h+`<div class="lg ${/^[ABC]$/.test(l.t)?l.t:''}"><span class="tg">Track ${esc(l.t)}</span><div><span class="s dim">${esc(l.k)} · week ${esc(l.w)}${+l.m?' · '+esc(l.m)+' min':''}</span><p>${esc(l.n)}</p></div><div class="row"><button class="btn s" data-ed="${esc(l.id)}"${dis()}>Edit</button><button class="btn s" data-rm="${esc(l.id)}"${dis()}>Delete</button></div></div>`}).join('')+(X.length>300?`<p>Showing the latest 300 of ${X.length}. Search to find older ones.</p>`:'')||`<p style="margin-top:14px">${L.length?'No entries match.':'No sessions logged yet. Your first entry shows here.'}</p>`;
+ $('f-go').disabled=!live;$('csv').disabled=!L.length}
+function render(){const a=document.activeElement?.id;
+ ({week:rWeek,roadmap:rAll,review:rRev,log:rLog,sync:rSync})[view]?.();
+ const n=due().length;$('nDue').textContent=n?'('+n+')':'';
+ if(a&&document.activeElement?.id!=a)$(a)?.focus({preventScroll:true})}
+function route(){const h=location.hash.slice(1),m=h.match(/^week-(\d+)$/);
+ if(m&&m[1]>=1&&m[1]<=32){view='week';sel=+m[1]}else{view=['roadmap','review','log','strategy','sync'].includes(h)?h:'week';if(h=='week'||!h)sel=0}
+ document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!=view);
+ document.querySelectorAll('nav a').forEach(x=>x.dataset.v==view?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));render()}
+function resetF(){edit=null;$('f-n').value='';$('f-m').value='';$('f-d').value='';$('f-w').value='';$('f-k').value='Study';$('fh').textContent='Log a session';$('f-go').textContent='Save entry';$('f-x').hidden=true;$('f-e').textContent=''}
+$('f-w').innerHTML='<option value="">Current week</option>'+W.map(w=>`<option value="${w.n}">Week ${w.n}</option>`).join('');
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go){location.hash='week-'+d.go;if(!b.closest('#map'))scrollTo(0,view=='week'?$('wk').offsetTop-20:0)}
+ else if(b.id=='setnow'){const old=now(),n=sel;put('meta/now',{week:n});toast('Week '+n+' is now current',()=>put('meta/now',{week:old}))}
+ else if(b.id=='golog'){const n=sel||now();location.hash='log';$('f-w').value=n==now()?'':n;scrollTo(0,0)}
+ else if(d.m){$('f-m').value=d.m}
+ else if(d.ok)grade(d.ok,true);else if(d.no)grade(d.no,false);
+ else if(d.rm){const o=JSON.parse(JSON.stringify(S.logs[d.rm]));if(edit==d.rm)resetF();put('logs/'+d.rm,null);toast('Entry deleted',()=>put('logs/'+d.rm,o))}
+ else if(d.ed){const l=S.logs[d.ed];edit=d.ed;$('f-t').value=l.t;$('f-k').value=l.k;$('f-w').value=l.w;$('f-d').value=l.d;$('f-m').value=l.m||'';$('f-n').value=l.n||'';$('fh').textContent='Edit entry';$('f-go').textContent='Save changes';$('f-x').hidden=false;scrollTo(0,0);$('f-n').focus()}
+ else if(b.id=='f-x')resetF();
+ else if(b.id=='csv'){const c=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};navigator.clipboard.writeText(['date,week,track,type,minutes,note',...logs().map(l=>[l.d,l.w,l.t,l.k,l.m,l.n].map(c).join(','))].join('\n')).then(()=>toast('Copied '+logs().length+' entries as CSV'),()=>toast('Copy was blocked by the browser'))}});
+document.addEventListener('change',e=>{if(e.target.dataset.k)toggle(e.target.dataset.k)});
+$('q').addEventListener('input',rAll);$('l-q').addEventListener('input',rLog);$('l-t').addEventListener('change',rLog);
+$('f').addEventListener('submit',async e=>{e.preventDefault();const m=Math.round(+$('f-m').value||0),n=$('f-n').value.trim();
+ if(!m&&!n){$('f-e').textContent='Add minutes or a note first.';return}
+ const o={d:$('f-d').value||today(),w:+$('f-w').value||now(),t:$('f-t').value,k:$('f-k').value,m,n,at:edit?S.logs[edit]?.at||Date.now():Date.now()};
+ $('f-go').disabled=true;const was=edit,ok=await put('logs/'+(was||'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)),o);$('f-go').disabled=false;
+ if(ok){resetF();toast(was?'Changes saved':'Session logged')}});
+addEventListener('hashchange',route);
+document.querySelectorAll('#strat td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex]?.textContent.trim()||'Item');
+const F=['f-t','f-k','f-w','f-d','f-m','f-n'];
+const DK='rt32-draft';
+const keep=()=>{try{localStorage.setItem(DK,JSON.stringify({f:F.map(i=>$(i).value),edit}))}catch{}};
+F.forEach(i=>$(i).addEventListener('input',keep));$('f').addEventListener('submit',()=>setTimeout(keep));$('f-x').addEventListener('click',()=>setTimeout(keep));
+try{const d=JSON.parse(localStorage.getItem(DK)||'null');if(d?.f){F.forEach((i,j)=>$(i).value=d.f[j]??'');if(d.edit){edit=d.edit;$('fh').textContent='Edit entry';$('f-go').textContent='Save changes';$('f-x').hidden=false}}}catch{}
+loadLocal();route();connect();
+addEventListener('storage',e=>{if(e.key===K){loadLocal();render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+setInterval(()=>{if(!document.hidden)sync()},120000);
+$('bk-out').addEventListener('click',()=>{const b=new Blob([JSON.stringify({app:'32-week-roadmap',v:1,at:new Date().toISOString(),S,M},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='roadmap-backup-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
+$('bk-in').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text());if(!j?.S)throw 0;let n=0;
+  for(const c of['ticks','solves','logs','meta'])for(const id in (j.S[c]||{})){const p=c+'/'+id,t=+j.M?.[p]?.t||0;if(!M[p]||t>M[p].t){apply(p,j.S[c][id],t||Date.now());n++}}
+  for(const p in (j.M||{}))if(j.M[p].del&&(!M[p]||j.M[p].t>M[p].t)){apply(p,null,j.M[p].t);n++}
+  saveLocal();render();toast('Restored '+n+' items');sync()}catch{toast('That file is not a roadmap backup')}});
+$('sy-form').addEventListener('submit',async e=>{e.preventDefault();const url=$('sy-url').value.trim().replace(/\/+$/,''),key=$('sy-key').value.trim(),mail=$('sy-mail').value.trim(),m=$('sy-msg');
+ if(!/^https:\/\/[^\s/]+$/.test(url)||!key||!mail){m.textContent='Fill in all three: an https project URL, the key and your email.';return}
+ localStorage.setItem(CK,JSON.stringify({url,key,mail}));m.textContent='Connecting';await connect();
+ if(!sb){m.textContent='Could not reach Supabase. Check the URL and key.';return}
+ if(user){m.textContent='Already logged in. Syncing.';return}
+ const{error}=await sb.auth.signInWithOtp({email:mail,options:{emailRedirectTo:location.origin+location.pathname}});
+ m.textContent=error?'Login email failed: '+error.message:'Check your email and open the link on this device.'});
+$('sy-now').addEventListener('click',sync);
+$('sy-out').addEventListener('click',async()=>{await sb?.auth.signOut();user=null;st('Saved in this browser. Log in to sync.');rSync()});
+$('sy-forget').addEventListener('click',async()=>{await sb?.auth.signOut().catch(()=>{});localStorage.removeItem(CK);sb=null;user=null;st('Saved in this browser');$('sy-msg').textContent='Sync settings removed. Your progress stays here.';rSync()});
+$('sql-copy').addEventListener('click',()=>navigator.clipboard.writeText($('sql').textContent).then(()=>toast('SQL copied'),()=>toast('Copy blocked. Select the text instead.')));
+}
+</script></body></html>
